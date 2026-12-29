@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Task Tracker — متابعة تسليمات المهام</title>
+  <style>
+    :root {
+      --color-primary: #1e40af;
+      --color-primary-hover: #1d4ed8;
+      --color-on-primary: #ffffff;
+      --color-bg: #f8fafc;
+      --color-card: #ffffff;
+      --color-muted: #e9eef6;
+      --color-text: #0f172a;
+      --color-text-secondary: #475569;
+      --color-border: #cbd5e1;
+      --color-border-soft: #e2e8f0;
+      --color-ring: #1e40af;
+      --color-warn-bg: #fef3c7;
+      --color-warn-border: #f59e0b;
+      --color-warn-text: #78350f;
+      --color-info-bg: #eff6ff;
+      --color-info-border: #93c5fd;
+      --color-info-text: #1e3a8a;
+      --color-ok-bg: #ecfdf5;
+      --color-ok-border: #6ee7b7;
+      --color-ok-text: #065f46;
+
+      --c-lidar-fp: #1e40af;
+      --c-lidar-qa: #0284c7;
+      --c-lane-fp: #0f766e;
+      --c-lane-qa: #d97706;
+
+      --font-sans: "Segoe UI", "Fira Sans", Tahoma, Arial, system-ui, sans-serif;
+      --font-mono: "Fira Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
+      --radius: 8px;
+      --radius-sm: 6px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-family: var(--font-sans); color: var(--color-text); background: var(--color-bg); line-height: 1.5; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; overflow-x: hidden; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--color-muted); padding: 0.08rem 0.35rem; border-radius: 4px; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    .shell { max-width: 1320px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: var(--color-card); border: 1px solid var(--color-border-soft); border-radius: var(--radius); }
+    .topbar-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark { width: 38px; height: 38px; border-radius: var(--radius-sm); background: var(--color-primary); color: var(--color-on-primary); display: grid; place-items: center; flex-shrink: 0; }
+    .topbar h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    .subtitle { margin: 2px 0 0; font-size: 0.84rem; color: var(--color-text-secondary); }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid transparent; font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; white-space: nowrap; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+    .btn-secondary { background: var(--color-card); color: var(--color-text); border-color: var(--color-border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--color-muted); }
+    :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+
+    .banner { padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--color-info-border); background: var(--color-info-bg); color: var(--color-info-text); font-size: 0.875rem; font-weight: 500; }
+    .banner-warn { border-color: var(--color-warn-border); background: var(--color-warn-bg); color: var(--color-warn-text); }
+    .banner-ok { border-color: var(--color-ok-border); background: var(--color-ok-bg); color: var(--color-ok-text); }
+    .banner-error { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+
+    .auth-card { background: var(--color-card); border: 1px solid var(--color-warn-border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+    .auth-card[hidden] { display: none; }
+    .auth-card .field { flex: 1 1 240px; }
+
+    .controls { background: var(--color-card); border: 1px solid var(--color-border-soft); border-radius: var(--radius); padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .preset-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .preset-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-btn { min-height: 38px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; direction: ltr; transition: background-color 150ms ease, border-color 150ms ease; }
+    .preset-btn:hover { background: var(--color-muted); }
+    .preset-btn.is-active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+    .range-readout { font-size: 0.84rem; font-weight: 600; color: var(--color-text-secondary); background: var(--color-bg); border: 1px solid var(--color-border-soft); border-radius: var(--radius-sm); padding: 6px 10px; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+
+    .filter-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+    .custom-dates { display: flex; flex-wrap: wrap; gap: 10px; }
+    .custom-dates[hidden] { display: none; }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+    .field-search { flex: 1 1 260px; }
+    .field-compact { flex: 0 1 260px; }
+    .field label { font-size: 0.8rem; font-weight: 600; color: var(--color-text-secondary); }
+    .field input { min-height: 40px; padding: 0 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-text); font: inherit; font-size: 0.9rem; }
+    .field input[type="date"] { font-family: var(--font-mono); direction: ltr; }
+    .status-pill { min-height: 40px; display: flex; align-items: center; padding: 0 10px; border-radius: var(--radius-sm); border: 1px dashed var(--color-border); background: var(--color-bg); font-size: 0.82rem; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .kpi-card { background: var(--color-card); border: 1px solid var(--color-border-soft); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .kpi-total { border-color: var(--color-primary); background: #f0f5ff; }
+    .kpi-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: var(--color-text-secondary); }
+    .kpi-value { font-size: 1.65rem; font-weight: 700; line-height: 1.15; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .kpi-total .kpi-value { color: var(--color-primary); }
+    .kpi-meta { font-size: 0.78rem; color: var(--color-text-secondary); }
+
+    .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .dot-lidar-fp { background: var(--c-lidar-fp); }
+    .dot-lidar-qa { background: var(--c-lidar-qa); }
+    .dot-lane-fp { background: var(--c-lane-fp); }
+    .dot-lane-qa { background: var(--c-lane-qa); }
+
+    .card { background: var(--color-card); border: 1px solid var(--color-border-soft); border-radius: var(--radius); padding: 14px 16px; }
+    .card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .card-head h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+    .muted-text { font-size: 0.82rem; color: var(--color-text-secondary); }
+
+    .dist-bar { display: flex; width: 100%; height: 22px; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-muted); }
+    .dist-seg { height: 100%; transition: width 180ms ease; }
+    .dist-seg.lidarFp { background: var(--c-lidar-fp); }
+    .dist-seg.lidarQa { background: var(--c-lidar-qa); }
+    .dist-seg.laneFp { background: var(--c-lane-fp); }
+    .dist-seg.laneQa { background: var(--c-lane-qa); }
+    .dist-legend { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 0.83rem; font-variant-numeric: tabular-nums; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--color-border-soft); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.875rem; }
+    thead th { background: var(--color-bg); border-bottom: 1px solid var(--color-border); padding: 0; text-align: right; font-weight: 700; position: sticky; top: 0; }
+    th.num, td.num { text-align: left; font-family: var(--font-mono); font-variant-numeric: tabular-nums; direction: ltr; }
+    th.bar-col { padding: 9px 10px; min-width: 130px; font-size: 0.8rem; color: var(--color-text-secondary); }
+    .sort-btn { width: 100%; min-height: 40px; padding: 6px 10px; border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 4px; white-space: nowrap; }
+    .sort-btn:hover { background: var(--color-muted); }
+    th.num .sort-btn { justify-content: flex-end; direction: ltr; }
+    .sort-btn::after { content: "↕"; font-size: 0.72rem; color: var(--color-text-secondary); opacity: 0.55; }
+    th[aria-sort="ascending"] .sort-btn::after { content: "↑"; opacity: 1; color: var(--color-primary); }
+    th[aria-sort="descending"] .sort-btn::after { content: "↓"; opacity: 1; color: var(--color-primary); }
+    tbody td { padding: 8px 10px; border-bottom: 1px solid var(--color-border-soft); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f1f5f9; }
+    td.nid-cell { font-family: var(--font-mono); font-size: 0.84rem; direction: ltr; text-align: left; white-space: nowrap; }
+    td.total-cell { font-weight: 700; color: var(--color-primary); }
+    .mini-bar { display: flex; width: 100%; height: 10px; border-radius: 999px; overflow: hidden; background: var(--color-muted); }
+
+    .empty-state { padding: 28px 16px; text-align: center; border: 1px dashed var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); }
+    .empty-state p { margin: 0 0 6px; }
+    .empty-actions { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+    .reconcile-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--color-border-soft); background: var(--color-card); font-size: 0.8rem; color: var(--color-text-secondary); }
+    .privacy-note { color: var(--color-text); }
+
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 680px) {
+      .shell { padding: 10px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-total { grid-column: 1 / -1; }
+      .btn, .preset-btn { min-height: 44px; }
+      .topbar-actions { width: 100%; }
+      .topbar-actions .btn { flex: 1 1 auto; }
+      .field, .field-search, .field-compact { min-width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1>متابعة تسليمات المهام</h1>
+          <p class="subtitle">متصل مباشرة بـ Google Sheet عبر <code>Code.gs</code> Web App — التجميع حسب <code>National ID</code> و<code>Shift Day</code></p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="refreshBtn" type="button" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span id="refreshBtnText">تحديث الآن</span>
+        </button>
+
+        <button id="exportCsvBtn" type="button" class="btn btn-secondary" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>تصدير CSV</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="banner banner-info" role="status" aria-live="polite" hidden></div>
+
+    <section id="authCard" class="auth-card" aria-label="كلمة مرور الوصول" hidden>
+      <div class="field">
+        <label for="accessKeyInput">مطلوب مفتاح الوصول (<code>ACCESS_KEY</code>)</label>
+        <input id="accessKeyInput" type="password" placeholder="أدخل ACCESS_KEY الموجود في Script Properties" autocomplete="off">
+      </div>
+      <button id="unlockBtn" type="button" class="btn btn-primary">دخول وتحديث</button>
+    </section>
+
+    <section class="controls" aria-label="الفلاتر والبحث">
+      <div class="preset-row">
+        <div class="preset-group" role="group" aria-label="الفترة الزمنية">
+          <button type="button" class="preset-btn is-active" data-preset="yesterday" aria-pressed="true">Yesterday</button>
+          <button type="button" class="preset-btn" data-preset="7d" aria-pressed="false">7 days ago</button>
+          <button type="button" class="preset-btn" data-preset="14d" aria-pressed="false">14 days ago</button>
+          <button type="button" class="preset-btn" data-preset="30d" aria-pressed="false">30 days ago</button>
+          <button type="button" class="preset-btn" data-preset="all" aria-pressed="false">All time</button>
+          <button type="button" class="preset-btn" data-preset="custom" aria-pressed="false">Custom date</button>
+        </div>
+        <div class="range-readout" id="rangeReadout">الفترة: —</div>
+      </div>
+
+      <div class="filter-row">
+        <div id="customDateWrap" class="custom-dates" hidden>
+          <div class="field">
+            <label for="dateFrom">من تاريخ</label>
+            <input id="dateFrom" type="date">
+          </div>
+          <div class="field">
+            <label for="dateTo">إلى تاريخ</label>
+            <input id="dateTo" type="date">
+          </div>
+        </div>
+
+        <div class="field field-search">
+          <label for="searchInput">بحث بالرقم القومي أو الاسم</label>
+          <input id="searchInput" type="search" placeholder="مثال: 2990101... أو اسم الموظف" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div class="field field-compact">
+          <label for="lastUpdatedPill">حالة التحديث من الشيت</label>
+          <div id="lastUpdatedPill" class="status-pill">لم يتم التحميل بعد</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="ملخص الأرقام">
+      <article class="kpi-card kpi-total">
+        <span class="kpi-label">إجمالي التسليمات (المهام الـ4)</span>
+        <strong id="kpiTotal" class="kpi-value">0</strong>
+        <span id="kpiUsers" class="kpi-meta">0 مستخدم فريد</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label"><span class="dot dot-lidar-fp" aria-hidden="true"></span>LIDAR FP</span>
+        <strong id="kpiLidarFp" class="kpi-value">0</strong>
+        <span class="kpi-meta"><code>SellIvandar2D</code></span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label"><span class="dot dot-lidar-qa" aria-hidden="true"></span>LIDAR QA</span>
+        <strong id="kpiLidarQa" class="kpi-value">0</strong>
+        <span class="kpi-meta"><code>SellIvandarQA</code></span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label"><span class="dot dot-lane-fp" aria-hidden="true"></span>Lane Line FP</span>
+        <strong id="kpiLaneFp" class="kpi-value">0</strong>
+        <span class="kpi-meta"><code>SellMapping</code></span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label"><span class="dot dot-lane-qa" aria-hidden="true"></span>Lane Line QA</span>
+        <strong id="kpiLaneQa" class="kpi-value">0</strong>
+        <span class="kpi-meta"><code>SellMappingQA</code></span>
+      </article>
+    </section>
+
+    <section class="card" aria-label="توزيع المهام">
+      <div class="card-head">
+        <h2>توزيع التسليمات حسب النوع</h2>
+        <span id="chartSummary" class="muted-text">لا توجد بيانات</span>
+      </div>
+      <div id="distBar" class="dist-bar" role="img" aria-label="شريط توزيع المهام"></div>
+      <div id="distLegend" class="dist-legend"></div>
+    </section>
+
+    <section class="card" aria-label="جدول التسليمات حسب National ID">
+      <div class="card-head">
+        <h2>تفاصيل كل مستخدم (<code>National ID</code>)</h2>
+        <span id="tableCount" class="muted-text">0 مستخدم</span>
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        <p id="emptyTitle">جاري انتظار البيانات…</p>
+        <p id="emptyHint" class="muted-text">حط رابط الـ Web App في متغير <code>WEB_APP_URL</code> بأعلى كود JavaScript.</p>
+        <div class="empty-actions">
+          <button id="switchAllTimeBtn" type="button" class="btn btn-secondary" hidden>عرض All time</button>
+          <button id="switchLatestDayBtn" type="button" class="btn btn-primary" hidden>عرض آخر يوم متاح</button>
+        </div>
+      </div>
+
+      <div id="tableWrap" class="table-wrap" hidden>
+        <table>
+          <caption class="visually-hidden">عدد المهام المسلمة لكل National ID موزعة على LIDAR FP و LIDAR QA و Lane Line FP و Lane Line QA</caption>
+          <thead>
+            <tr>
+              <th scope="col"><button type="button" class="sort-btn" data-sort="nationalId">National ID</button></th>
+              <th scope="col"><button type="button" class="sort-btn" data-sort="name">الاسم</button></th>
+              <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="lidarFp">LIDAR FP</button></th>
+              <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="lidarQa">LIDAR QA</button></th>
+              <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="laneFp">Lane Line FP</button></th>
+              <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="laneQa">Lane Line QA</button></th>
+              <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="total">الإجمالي</button></th>
+              <th scope="col" class="bar-col">التوزيع</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="reconcile-bar" aria-label="مطابقة الصفوف وملاحظات الخصوصية">
+      <div id="reconcileText">إجمالي الصفوف في الشيت: 0 | داخل الفلتر: 0 | مستبعد: 0</div>
+      <div class="privacy-note">
+        الخصوصية: <code>Code.gs</code> لا يرجع <code>YubiKey</code> أو <code>PC</code> أو <code>Task URL</code> أو <code>Session ID</code>.
+        فعّل <code>ACCESS_KEY</code> في Script Properties إذا كان الريبو عاماً.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ====== الإعداد الوحيد المطلوب: ضع هنا رابط Google Apps Script Web App (/exec) ======
+      const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwJco4GlXxD6Od9M7gvgSYGDD6zaCHaxSKKLFi8PVgv9TxeIkCAtRf_A6b2v_DMGVUu/exec";
+      // ================================================================================
+
+      const TIMEZONE = "Africa/Cairo";
+      const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+      const KEY_STORAGE = "task_tracker_access_key";
+
+      const TOOLS = Object.freeze([
+        { key: "lidarFp", label: "LIDAR FP", dotClass: "dot-lidar-fp" },
+        { key: "lidarQa", label: "LIDAR QA", dotClass: "dot-lidar-qa" },
+        { key: "laneFp", label: "Lane Line FP", dotClass: "dot-lane-fp" },
+        { key: "laneQa", label: "Lane Line QA", dotClass: "dot-lane-qa" },
+      ]);
+
+      const state = {
+        records: [],
+        stats: { totalSourceRows: 0, excludedOtherTool: 0, excludedNonSubmitted: 0, excludedInvalid: 0, unmappedTools: {} },
+        preset: "yesterday",
+        customFrom: "",
+        customTo: "",
+        search: "",
+        sortKey: "total",
+        sortDir: "desc",
+        minDate: "",
+        maxDate: "",
+        currentAgg: [],
+        loading: false,
+      };
+
+      const el = {
+        refreshBtn: document.getElementById("refreshBtn"),
+        refreshBtnText: document.getElementById("refreshBtnText"),
+        exportCsvBtn: document.getElementById("exportCsvBtn"),
+        statusBanner: document.getElementById("statusBanner"),
+        authCard: document.getElementById("authCard"),
+        accessKeyInput: document.getElementById("accessKeyInput"),
+        unlockBtn: document.getElementById("unlockBtn"),
+        rangeReadout: document.getElementById("rangeReadout"),
+        customDateWrap: document.getElementById("customDateWrap"),
+        dateFrom: document.getElementById("dateFrom"),
+        dateTo: document.getElementById("dateTo"),
+        searchInput: document.getElementById("searchInput"),
+        lastUpdatedPill: document.getElementById("lastUpdatedPill"),
+        kpiTotal: document.getElementById("kpiTotal"),
+        kpiUsers: document.getElementById("kpiUsers"),
+        kpiLidarFp: document.getElementById("kpiLidarFp"),
+        kpiLidarQa: document.getElementById("kpiLidarQa"),
+        kpiLaneFp: document.getElementById("kpiLaneFp"),
+        kpiLaneQa: document.getElementById("kpiLaneQa"),
+        chartSummary: document.getElementById("chartSummary"),
+        distBar: document.getElementById("distBar"),
+        distLegend: document.getElementById("distLegend"),
+        tableCount: document.getElementById("tableCount"),
+        emptyState: document.getElementById("emptyState"),
+        emptyTitle: document.getElementById("emptyTitle"),
+        emptyHint: document.getElementById("emptyHint"),
+        switchAllTimeBtn: document.getElementById("switchAllTimeBtn"),
+        switchLatestDayBtn: document.getElementById("switchLatestDayBtn"),
+        tableWrap: document.getElementById("tableWrap"),
+        tableBody: document.getElementById("tableBody"),
+        reconcileText: document.getElementById("reconcileText"),
+      };
+
+      const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+      const sortBtns = Array.from(document.querySelectorAll(".sort-btn"));
+
+      function formatNumber(n) { return new Intl.NumberFormat("en-US").format(n); }
+
+      function showBanner(msg, kind) {
+        el.statusBanner.textContent = msg;
+        el.statusBanner.className = "banner";
+        if (kind === "warn") el.statusBanner.classList.add("banner-warn");
+        if (kind === "ok") el.statusBanner.classList.add("banner-ok");
+        if (kind === "error") el.statusBanner.classList.add("banner-error");
+        el.statusBanner.hidden = false;
+      }
+
+      function getTodayCairoISO() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit",
+        }).formatToParts(new Date());
+        const map = {};
+        for (const p of parts) { if (p.type !== "literal") map[p.type] = p.value; }
+        return `${map.year}-${map.month}-${map.day}`;
+      }
+
+      function addDaysISO(isoDate, deltaDays) {
+        const [y, m, d] = isoDate.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+        return (
+          String(dt.getUTCFullYear()) + "-" +
+          String(dt.getUTCMonth() + 1).padStart(2, "0") + "-" +
+          String(dt.getUTCDate()).padStart(2, "0")
+        );
+      }
+
+      function resolveDateRange() {
+        const yesterday = addDaysISO(getTodayCairoISO(), -1);
+        switch (state.preset) {
+          case "yesterday": return { from: yesterday, to: yesterday, label: yesterday };
+          case "7d": {
+            const from = addDaysISO(yesterday, -6);
+            return { from, to: yesterday, label: `${from} → ${yesterday} (7 days)` };
+          }
+          case "14d": {
+            const from = addDaysISO(yesterday, -13);
+            return { from, to: yesterday, label: `${from} → ${yesterday} (14 days)` };
+          }
+          case "30d": {
+            const from = addDaysISO(yesterday, -29);
+            return { from, to: yesterday, label: `${from} → ${yesterday} (30 days)` };
+          }
+          case "all":
+            if (!state.minDate || !state.maxDate) return { from: "", to: "", label: "All time" };
+            return { from: state.minDate, to: state.maxDate, label: `${state.minDate} → ${state.maxDate} (All time)` };
+          case "custom": {
+            const from = state.customFrom;
+            const to = state.customTo;
+            if (from && to && from > to) return { from: to, to: from, label: `${to} → ${from} (Custom)` };
+            return { from, to, label: `${from || "…"} → ${to || "…"} (Custom)` };
+          }
+          default: return { from: yesterday, to: yesterday, label: yesterday };
+        }
+      }
+
+      function setLoading(isLoading) {
+        state.loading = isLoading;
+        el.refreshBtn.disabled = isLoading;
+        el.unlockBtn.disabled = isLoading;
+        el.refreshBtnText.textContent = isLoading ? "جاري التحديث…" : "تحديث الآن";
+      }
+
+      function isConfigured() {
+        return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(WEB_APP_URL.trim());
+      }
+
+      async function fetchFromSheet() {
+        if (!isConfigured()) {
+          el.lastUpdatedPill.textContent = "لم يتم ضبط WEB_APP_URL";
+          el.emptyTitle.textContent = "اضبط رابط الـ Web App أولاً.";
+          el.emptyHint.textContent = "افتح ملف index.html وضع رابط نشر Code.gs (الذي ينتهي بـ /exec) في المتغير WEB_APP_URL.";
+          showBanner("ضبط مطلوب: ضع رابط Google Apps Script Web App في المتغير WEB_APP_URL داخل index.html.", "warn");
+          return;
+        }
+
+        setLoading(true);
+        el.lastUpdatedPill.textContent = "جاري جلب البيانات…";
+        try {
+          const url = new URL(WEB_APP_URL.trim());
+          url.searchParams.set("_ts", String(Date.now()));
+          const savedKey = sessionStorage.getItem(KEY_STORAGE) || "";
+          if (savedKey) url.searchParams.set("key", savedKey);
+
+          const res = await fetch(url.toString(), { method: "GET", redirect: "follow", cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          const payload = await res.json();
+          if (!payload || payload.ok === false) {
+            const errMsg = payload && payload.error ? String(payload.error) : "فشل قراءة الرد من Code.gs.";
+            if (errMsg === "Unauthorized") {
+              el.authCard.hidden = false;
+              el.lastUpdatedPill.textContent = "مطلوب مفتاح وصول";
+              showBanner("أدخل ACCESS_KEY المطابق لما أضفته في Script Properties.", "warn");
+              return;
+            }
+            throw new Error(errMsg);
+          }
+
+          el.authCard.hidden = true;
+          ingestPayload(payload);
+          const nowTime = new Intl.DateTimeFormat("en-GB", {
+            timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+          }).format(new Date());
+          el.lastUpdatedPill.textContent = `آخر تحديث: ${nowTime}`;
+          showBanner("تم تحديث البيانات مباشرة من Google Sheet.", "ok");
+        } catch (err) {
+          el.lastUpdatedPill.textContent = "تعذر الاتصال";
+          showBanner(
+            `تعذر جلب البيانات من Web App (${err instanceof Error ? err.message : String(err)}). تأكد أن النشر مضبوط على "Anyone" وأن الرابط ينتهي بـ /exec.`,
+            "error"
+          );
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      function ingestPayload(payload) {
+        const rawRows = Array.isArray(payload.rows) ? payload.rows : [];
+        const records = [];
+        let minDate = "";
+        let maxDate = "";
+
+        for (const row of rawRows) {
+          if (!Array.isArray(row) || row.length < 5) continue;
+          const [shiftDay, nationalId, name, toolKey, count] = row;
+          const d = String(shiftDay || "");
+          if (!DATE_RE.test(d)) continue;
+          if (!TOOLS.some((t) => t.key === toolKey)) continue;
+          const nid = String(nationalId || "").trim();
+          const cnt = Number(count);
+          if (!nid || !Number.isFinite(cnt) || cnt <= 0) continue;
+
+          records.push({ shiftDay: d, nationalId: nid, name: String(name || "").trim(), toolKey, count: cnt });
+          if (!minDate || d < minDate) minDate = d;
+          if (!maxDate || d > maxDate) maxDate = d;
+        }
+
+        const meta = payload.meta || {};
+        state.records = records;
+        state.minDate = minDate;
+        state.maxDate = maxDate;
+        state.stats = {
+          totalSourceRows: Number(meta.totalSourceRows) || 0,
+          excludedOtherTool: Number(meta.excludedOtherTool) || 0,
+          excludedNonSubmitted: Number(meta.excludedNonSubmitted) || 0,
+          excludedInvalid: Number(meta.excludedInvalid) || 0,
+          unmappedTools: meta.unmappedTools && typeof meta.unmappedTools === "object" ? meta.unmappedTools : {},
+        };
+
+        if (!state.customFrom && minDate) { state.customFrom = minDate; el.dateFrom.value = minDate; }
+        if (!state.customTo && maxDate) { state.customTo = maxDate; el.dateTo.value = maxDate; }
+
+        render();
+      }
+
+      function render() {
+        const range = resolveDateRange();
+        el.rangeReadout.textContent = range.label;
+
+        for (const btn of presetBtns) {
+          const active = btn.dataset.preset === state.preset;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        }
+        el.customDateWrap.hidden = state.preset !== "custom";
+
+        const totals = { lidarFp: 0, lidarQa: 0, laneFp: 0, laneQa: 0, total: 0 };
+        const byUser = new Map();
+        const query = state.search.trim().toLowerCase();
+
+        for (const r of state.records) {
+          if (range.from && r.shiftDay < range.from) continue;
+          if (range.to && r.shiftDay > range.to) continue;
+
+          let u = byUser.get(r.nationalId);
+          if (!u) {
+            u = { nationalId: r.nationalId, name: r.name, lidarFp: 0, lidarQa: 0, laneFp: 0, laneQa: 0, total: 0 };
+            byUser.set(r.nationalId, u);
+          } else if (!u.name && r.name) {
+            u.name = r.name;
+          }
+          u[r.toolKey] += r.count;
+          u.total += r.count;
+        }
+
+        const filteredUsers = [];
+        for (const u of byUser.values()) {
+          if (query && !u.nationalId.toLowerCase().includes(query) && !u.name.toLowerCase().includes(query)) continue;
+          filteredUsers.push(u);
+          totals.lidarFp += u.lidarFp;
+          totals.lidarQa += u.lidarQa;
+          totals.laneFp += u.laneFp;
+          totals.laneQa += u.laneQa;
+          totals.total += u.total;
+        }
+
+        const dir = state.sortDir === "asc" ? 1 : -1;
+        const key = state.sortKey;
+        filteredUsers.sort((a, b) => {
+          if (key === "nationalId" || key === "name") return a[key].localeCompare(b[key], "ar") * dir;
+          const diff = (a[key] - b[key]) * dir;
+          return diff !== 0 ? diff : a.nationalId.localeCompare(b.nationalId);
+        });
+        state.currentAgg = filteredUsers;
+
+        el.kpiTotal.textContent = formatNumber(totals.total);
+        el.kpiUsers.textContent = `${formatNumber(filteredUsers.length)} مستخدم فريد`;
+        el.kpiLidarFp.textContent = formatNumber(totals.lidarFp);
+        el.kpiLidarQa.textContent = formatNumber(totals.lidarQa);
+        el.kpiLaneFp.textContent = formatNumber(totals.laneFp);
+        el.kpiLaneQa.textContent = formatNumber(totals.laneQa);
+
+        el.distBar.textContent = "";
+        el.distLegend.textContent = "";
+        if (totals.total > 0) {
+          el.chartSummary.textContent = `إجمالي ${formatNumber(totals.total)} مهمة`;
+          for (const t of TOOLS) {
+            const val = totals[t.key];
+            const pct = (val / totals.total) * 100;
+            if (val > 0) {
+              const seg = document.createElement("div");
+              seg.className = `dist-seg ${t.key}`;
+              seg.style.width = `${pct.toFixed(2)}%`;
+              seg.title = `${t.label}: ${formatNumber(val)} (${pct.toFixed(1)}%)`;
+              el.distBar.appendChild(seg);
+            }
+            const item = document.createElement("div");
+            item.className = "legend-item";
+            const dot = document.createElement("span");
+            dot.className = `dot ${t.dotClass}`;
+            dot.setAttribute("aria-hidden", "true");
+            const txt = document.createElement("span");
+            txt.textContent = `${t.label}: ${formatNumber(val)} (${pct.toFixed(1)}%)`;
+            item.appendChild(dot);
+            item.appendChild(txt);
+            el.distLegend.appendChild(item);
+          }
+        } else {
+          el.chartSummary.textContent = "لا توجد بيانات ضمن الفترة المحددة";
+        }
+
+        for (const btn of sortBtns) {
+          const th = btn.closest("th");
+          if (!th) continue;
+          if (btn.dataset.sort === state.sortKey) {
+            th.setAttribute("aria-sort", state.sortDir === "asc" ? "ascending" : "descending");
+          } else {
+            th.removeAttribute("aria-sort");
+          }
+        }
+
+        el.tableCount.textContent = `${formatNumber(filteredUsers.length)} مستخدم`;
+        el.exportCsvBtn.disabled = filteredUsers.length === 0;
+
+        if (filteredUsers.length === 0) {
+          el.tableWrap.hidden = true;
+          el.emptyState.hidden = false;
+          el.tableBody.textContent = "";
+
+          if (state.records.length === 0) {
+            if (isConfigured()) {
+              el.emptyTitle.textContent = "لا توجد مهام مسلّمة في الشيت حالياً.";
+              el.emptyHint.textContent = "أضف صفوفاً في شيت Data ثم اضغط تحديث الآن.";
+            }
+            el.switchAllTimeBtn.hidden = true;
+            el.switchLatestDayBtn.hidden = true;
+          } else if (query) {
+            el.emptyTitle.textContent = "لا توجد نتائج تطابق البحث ضمن الفترة المحددة.";
+            el.emptyHint.textContent = "جرّب مسح مربع البحث أو توسيع الفترة الزمنية.";
+            el.switchAllTimeBtn.hidden = state.preset === "all";
+            el.switchLatestDayBtn.hidden = true;
+          } else {
+            el.emptyTitle.textContent = `لا توجد مهام مسلّمة في الفترة (${range.label}).`;
+            el.emptyHint.textContent = `البيانات المتاحة في الشيت من ${state.minDate} إلى ${state.maxDate}.`;
+            el.switchAllTimeBtn.hidden = false;
+            el.switchLatestDayBtn.hidden = !state.maxDate;
+            if (state.maxDate) el.switchLatestDayBtn.textContent = `عرض آخر يوم متاح (${state.maxDate})`;
+          }
+        } else {
+          el.emptyState.hidden = true;
+          el.tableWrap.hidden = false;
+          renderTableBody(filteredUsers);
+        }
+
+        const st = state.stats;
+        const unmapped = Object.entries(st.unmappedTools || {}).map(([k, v]) => `${k}: ${formatNumber(v)}`).join("، ");
+        const excludedTotal = st.excludedOtherTool + st.excludedNonSubmitted + st.excludedInvalid;
+        const parts = [
+          `إجمالي الصفوف في الشيت: ${formatNumber(st.totalSourceRows)}`,
+          `داخل الفلتر الحالي: ${formatNumber(totals.total)}`,
+          `مستبعد: ${formatNumber(excludedTotal)}`,
+        ];
+        if (st.excludedOtherTool > 0) parts.push(`أدوات أخرى: ${formatNumber(st.excludedOtherTool)}${unmapped ? ` (${unmapped})` : ""}`);
+        if (st.excludedNonSubmitted > 0) parts.push(`غير Submitted: ${formatNumber(st.excludedNonSubmitted)}`);
+        if (st.excludedInvalid > 0) parts.push(`صفوف غير مكتملة: ${formatNumber(st.excludedInvalid)}`);
+        el.reconcileText.textContent = parts.join(" | ");
+      }
+
+      function renderTableBody(rows) {
+        const frag = document.createDocumentFragment();
+        for (const u of rows) {
+          const tr = document.createElement("tr");
+          const tdId = document.createElement("td");
+          tdId.className = "nid-cell";
+          tdId.textContent = u.nationalId;
+          tr.appendChild(tdId);
+
+          const tdName = document.createElement("td");
+          tdName.textContent = u.name || "—";
+          tr.appendChild(tdName);
+
+          for (const k of ["lidarFp", "lidarQa", "laneFp", "laneQa"]) {
+            const td = document.createElement("td");
+            td.className = "num";
+            td.textContent = formatNumber(u[k]);
+            tr.appendChild(td);
+          }
+
+          const tdTotal = document.createElement("td");
+          tdTotal.className = "num total-cell";
+          tdTotal.textContent = formatNumber(u.total);
+          tr.appendChild(tdTotal);
+
+          const tdBar = document.createElement("td");
+          const mini = document.createElement("div");
+          mini.className = "mini-bar";
+          mini.setAttribute("aria-hidden", "true");
+          if (u.total > 0) {
+            for (const t of TOOLS) {
+              const val = u[t.key];
+              if (val <= 0) continue;
+              const seg = document.createElement("div");
+              seg.className = `dist-seg ${t.key}`;
+              seg.style.width = `${((val / u.total) * 100).toFixed(2)}%`;
+              mini.appendChild(seg);
+            }
+          }
+          tdBar.appendChild(mini);
+          tr.appendChild(tdBar);
+          frag.appendChild(tr);
+        }
+        el.tableBody.textContent = "";
+        el.tableBody.appendChild(frag);
+      }
+
+      function escapeCsvCell(value) {
+        let s = String(value ?? "");
+        if (/^[\s]*[=+\-@\t\r]/.test(s)) s = `'${s}`;
+        if (/[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+        return s;
+      }
+
+      function exportCurrentCSV() {
+        if (!state.currentAgg.length) return;
+        const range = resolveDateRange();
+        const lines = [["National ID", "Name", "LIDAR FP", "LIDAR QA", "Lane Line FP", "Lane Line QA", "Total Submitted"].map(escapeCsvCell).join(",")];
+        for (const u of state.currentAgg) {
+          lines.push([u.nationalId, u.name, u.lidarFp, u.lidarQa, u.laneFp, u.laneQa, u.total].map(escapeCsvCell).join(","));
+        }
+        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const slug = (range.from || "all") + (range.to && range.to !== range.from ? `_to_${range.to}` : "");
+        a.href = url;
+        a.download = `task-submissions_${slug}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      for (const btn of presetBtns) {
+        btn.addEventListener("click", () => { state.preset = btn.dataset.preset; render(); });
+      }
+      for (const btn of sortBtns) {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.sort;
+          if (state.sortKey === key) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          else { state.sortKey = key; state.sortDir = key === "nationalId" || key === "name" ? "asc" : "desc"; }
+          render();
+        });
+      }
+      el.dateFrom.addEventListener("change", () => { state.customFrom = el.dateFrom.value; state.preset = "custom"; render(); });
+      el.dateTo.addEventListener("change", () => { state.customTo = el.dateTo.value; state.preset = "custom"; render(); });
+      el.searchInput.addEventListener("input", () => { state.search = el.searchInput.value; render(); });
+      el.refreshBtn.addEventListener("click", fetchFromSheet);
+      el.unlockBtn.addEventListener("click", () => { sessionStorage.setItem(KEY_STORAGE, el.accessKeyInput.value.trim()); fetchFromSheet(); });
+      el.accessKeyInput.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { sessionStorage.setItem(KEY_STORAGE, el.accessKeyInput.value.trim()); fetchFromSheet(); }
+      });
+      el.exportCsvBtn.addEventListener("click", exportCurrentCSV);
+      el.switchAllTimeBtn.addEventListener("click", () => { state.preset = "all"; render(); });
+      el.switchLatestDayBtn.addEventListener("click", () => {
+        if (!state.maxDate) return;
+        state.preset = "custom"; state.customFrom = state.maxDate; state.customTo = state.maxDate;
+        el.dateFrom.value = state.maxDate; el.dateTo.value = state.maxDate; render();
+      });
+
+      render();
+      fetchFromSheet();
+    })();
+  </script>
+</body>
+</html>
