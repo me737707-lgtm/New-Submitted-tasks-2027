@@ -1,686 +1,202 @@
-
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#1d4ed8">
-<title>METI · Production Dashboard</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='800' fill='%23fff' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>/* apply saved theme before first paint */try{var t=localStorage.getItem('meti.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>METI - Production Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap" rel="stylesheet">
 <style>
-/* ======================= tokens ======================= */
-:root{
-  --bg:#f3f5f8; --surface:#fff; --surface-2:#f6f8fb;
-  --fg:#101828; --muted:#5b6b82; --muted-2:#8896ab;
-  --line:#e3e8ef; --line-2:#edf1f6; --gl:#e9eef5; --grid:#d9e1eb;
-  --pri:#1d4ed8; --pri-2:#3b82f6; --on:#fff;
-  --ok:#047857; --ok-bg:#e6f4ef; --bad:#b91c1c; --bad-bg:#fceeee;
-  --c0:#2563eb; --c1:#0891b2; --c2:#7c3aed; --c3:#d97706;
-  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.07);
-  --shadow-lg:0 10px 30px rgba(16,24,40,.16);
-  --tip-bg:#111827; --tip-fg:#f8fafc; --tip-sub:#f8fafcb3;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme=light]){
-    --bg:#0a0e16; --surface:#121826; --surface-2:#0d1420;
-    --fg:#e7ecf5; --muted:#9fb0c6; --muted-2:#8293ad;
-    --line:#222c3d; --line-2:#1a2331; --gl:#141c2b; --grid:#2b3a55;
-    --pri:#3b6fe0; --pri-2:#5b8def; --on:#fff;
-    --ok:#45d08a; --ok-bg:rgba(69,208,138,.14); --bad:#f87171; --bad-bg:rgba(248,113,113,.14);
-    --c0:#60a5fa; --c1:#22d3ee; --c2:#a78bfa; --c3:#fbbf24;
-    --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-lg:0 10px 30px rgba(0,0,0,.55);
-    color-scheme:dark;
-  }
-}
-:root[data-theme=dark]{
-  --bg:#0a0e16; --surface:#121826; --surface-2:#0d1420;
-  --fg:#e7ecf5; --muted:#9fb0c6; --muted-2:#8293ad;
-  --line:#222c3d; --line-2:#1a2331; --gl:#141c2b; --grid:#2b3a55;
-  --pri:#3b6fe0; --pri-2:#5b8def; --on:#fff;
-  --ok:#45d08a; --ok-bg:rgba(69,208,138,.14); --bad:#f87171; --bad-bg:rgba(248,113,113,.14);
-  --c0:#60a5fa; --c1:#22d3ee; --c2:#a78bfa; --c3:#fbbf24;
-  --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-lg:0 10px 30px rgba(0,0,0,.55);
-  color-scheme:dark;
-}
-
-/* ======================= base ======================= */
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
-[hidden]{display:none!important}
-h1,h2{margin:0}
-button{font:inherit;cursor:pointer}
-input{font:inherit}
-.num,b.num{font-variant-numeric:tabular-nums}
-::selection{background:rgba(59,130,246,.28)}
-:focus-visible{outline:2px solid var(--pri-2);outline-offset:2px}
-.muted{color:var(--muted)}
-svg{width:16px;height:16px}
-
-/* ======================= topbar ======================= */
-.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
-.tb-in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 20px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--pri-2),var(--pri));color:#fff;font-weight:800;font-size:.82rem;flex:none}
-.brand-t{display:flex;flex-direction:column;line-height:1.15}
-.brand-t b{font-size:.9rem;letter-spacing:.12em;font-weight:800}
-.brand-t span{font-size:.72rem;color:var(--muted);font-weight:500}
-.user{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-weight:600;font-size:.84rem;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tb-actions{display:flex;gap:8px;align-items:center}
-.ibtn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);transition:color .15s,border-color .15s}
-.ibtn:hover{color:var(--fg);border-color:var(--pri-2)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.ibtn.busy svg{animation:spin .9s linear infinite}
-#theme .ic{display:none}
-html[data-theme=light] #theme .ic-sun{display:block}
-html[data-theme=dark] #theme .ic-moon{display:block}
-:root:not([data-theme=light]):not([data-theme=dark]) #theme .ic-auto{display:block}
-html[data-theme=light] #theme .ic-auto,html[data-theme=light] #theme .ic-moon,html[data-theme=dark] #theme .ic-auto,html[data-theme=dark] #theme .ic-sun{display:none}
-
-/* loading progress */
-.progress{height:2px}
-.progress i{display:block;height:100%;width:30%;background:var(--pri);opacity:0;will-change:transform}
-.progress.on i{opacity:1;animation:prog 1.05s cubic-bezier(.45,0,.55,1) infinite}
-@keyframes prog{from{transform:translateX(-120%)}to{transform:translateX(430%)}}
-
-/* ======================= layout ======================= */
-.wrap{max-width:1240px;margin:auto;padding:20px 20px 8px;display:grid;gap:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;min-width:0}
-.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.card-h h2{font-size:.95rem;font-weight:700}
-.hint{font-size:.75rem;color:var(--muted-2);font-weight:500}
-
-/* ======================= buttons / inputs ======================= */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:600;font-size:.88rem;transition:border-color .15s,background .15s,opacity .15s,color .15s}
-.btn:hover{border-color:var(--pri-2);color:var(--pri)}
-.btn.pri{background:var(--pri);border-color:transparent;color:var(--on)}
-.btn.pri:hover{background:var(--pri-2)}
-.btn:disabled{opacity:.55;cursor:progress}
-.btn.ghost{background:transparent}
-.btn.sm{min-height:34px;padding:0 12px;font-size:.8rem;border-radius:9px}
-.btn.block{width:100%}
-input{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:0 12px}
-input:hover{border-color:var(--muted-2)}
-
-/* ======================= filters ======================= */
-.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-.seg{display:inline-flex;flex-wrap:wrap;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:3px}
-.seg button{border:0;background:transparent;min-height:34px;padding:0 14px;border-radius:8px;color:var(--muted);font-weight:600;font-size:.83rem;transition:color .15s,background .15s}
-.seg button:hover{color:var(--fg)}
-.seg button[aria-pressed=true]{background:var(--surface);color:var(--pri);box-shadow:var(--shadow)}
-.dates{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
-.dlab{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font-size:.78rem;font-weight:600}
-.dlab input{width:148px;min-height:38px;font-variant-numeric:tabular-nums}
-.info{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);color:var(--muted);font-size:.8rem}
-.info b{color:var(--fg);font-weight:600}
-
-/* ======================= KPIs ======================= */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
-.kpi{padding:14px 16px;border-top:3px solid var(--k)}
-.kpi-top{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.78rem;font-weight:600}
-.kpi-top .dot{width:9px;height:9px;border-radius:3px;background:var(--k);flex:none}
-.kpi b.num{display:block;font-size:1.8rem;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:5px 0 4px}
-.kpi-sub{display:flex;align-items:center;gap:8px;min-height:20px;font-size:.73rem;flex-wrap:wrap}
-.kpi-sub2{color:var(--muted-2)}
-.delta{display:inline-flex;align-items:center;font-weight:700;font-size:.7rem;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.delta.up{color:var(--ok);background:var(--ok-bg)}
-.delta.down{color:var(--bad);background:var(--bad-bg)}
-.delta.flat{color:var(--muted);background:var(--surface-2)}
-
-/* ======================= chart + mix row ======================= */
-.row2{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:16px;align-items:stretch}
-@media(max-width:900px){.row2{grid-template-columns:1fr}}
-
-/* stacked bar chart — the scroll container itself carries the gridlines
-   (background-attachment:local keeps them glued to the scrolled bars) */
-.cols{position:relative;display:flex;gap:7px;overflow-x:auto;min-height:206px;padding:0 2px 6px;scrollbar-width:thin;
-  background-image:linear-gradient(var(--grid),var(--grid)),repeating-linear-gradient(to top,var(--grid) 0 1px,transparent 1px 20%);
-  background-size:100% 1px,100% 180px;background-position:0 179px,0 0;
-  background-repeat:no-repeat,repeat-x;background-attachment:local,local}
-.cols.is-empty{background-image:none}
-.col{flex:1 0 30px;max-width:66px;display:flex;flex-direction:column;gap:6px;border-radius:9px;padding:0 2px}
-.col:hover,.col:focus{background:var(--surface-2)}
-.bars{height:180px;display:flex;flex-direction:column;justify-content:flex-end}
-.bars i{display:block;width:100%}
-.dt{font-size:.72rem;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:.78rem;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:7px;font-weight:600}
-.legend span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--k)}
-.empty{flex:1;display:grid;place-items:center;padding:40px 10px;color:var(--muted);font-size:.9rem}
-
-/* task mix — rows spread evenly to match the chart card's height */
-.card.mixc{display:flex;flex-direction:column}
-.mix{flex:1;display:grid;align-content:space-evenly;gap:14px}
-.mixrow .mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;font-size:.82rem}
-.mixrow .l{display:inline-flex;align-items:center;gap:8px;font-weight:600}
-.mixrow .l::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--k)}
-.mixrow .v{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:500}
-.track{height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden}
-.track i{display:block;height:100%;border-radius:99px;background:var(--k)}
-
-/* ======================= table ======================= */
-.tscroll{overflow:auto;max-height:480px;border:1px solid var(--line-2);border-radius:10px;scrollbar-width:thin}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
-th,td{padding:10px 14px;text-align:right;font-size:.86rem}
+:root{--bg:#eceef1;--card:#fff;--fg:#171b22;--muted:#545d6b;--line:#d8dce2;--road:#171b22;--paint:#f2b705;--c0:#0f6e68;--c1:#59b8ad;--c2:#6d46b8;--c3:#ab8ee6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1217;--card:#181d25;--fg:#eef1f5;--muted:#a2acbb;--line:#2b333f;--road:#07090c;--c0:#2fa89d;--c1:#8fded5;--c2:#8d68d8;--c3:#c9b2f5;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Barlow,system-ui,sans-serif}
+h1,h2{margin:0;line-height:1.2;font-weight:600}h1{font-size:1.3rem}h2{font-size:1.05rem;margin-bottom:16px}
+input,button{font:inherit;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+button{cursor:pointer}button:hover{border-color:var(--fg)}button:disabled{opacity:.6;cursor:wait}
+button.pri,button[aria-pressed=true]{background:var(--fg);color:var(--card);border-color:var(--fg)}
+:focus-visible{outline:3px solid var(--paint);outline-offset:2px}
+.lane{height:5px;background:repeating-linear-gradient(90deg,var(--paint) 0 36px,transparent 36px 60px)}
+#login{min-height:100vh;display:grid;place-content:center;padding:16px;background:var(--road);color:#fff}
+#login>div{width:min(380px,100vw - 32px)}
+#login h1{font-size:2.2rem;margin:20px 0 4px}
+#login label{display:block;margin-top:16px}
+#login input,#login button{width:100%;margin-top:6px}
+#login button{margin-top:20px;background:var(--paint);border-color:var(--paint);color:#171b22;font-weight:600}
+#err{color:#ffd15c;margin-top:12px}
+header{background:var(--road);color:#fff}
+header>div{max-width:1100px;margin:auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header h1{flex:1}header button{background:none;color:#fff;border-color:#ffffff50}
+main{max-width:1100px;margin:auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar label{display:flex;gap:6px;align-items:center}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;align-items:center}
+.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
+#total{font-size:clamp(4rem,14vw,6.5rem);display:block}
+.row{display:flex;justify-content:space-between;gap:8px}
+.row b{font-size:1.8rem}
+.split{display:flex;height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}
+.key::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--k)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:.9rem}
+.chart{display:flex;gap:6px;height:250px;overflow-x:auto;border-bottom:2px solid var(--fg)}
+.col{flex:1 0 34px;max-width:64px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.8rem}
+.col i{flex:none}.col span{color:var(--muted)}
+.scroll{overflow:auto;max-height:420px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
-thead th{position:sticky;top:0;background:var(--surface);z-index:2;box-shadow:0 1px 0 var(--line);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
-tbody td{border-bottom:1px solid var(--line-2)}
-tbody tr:hover td{background:var(--surface-2)}
-tfoot td{position:sticky;bottom:0;background:var(--surface);box-shadow:0 -1px 0 var(--line);font-weight:700}
-tr.none td{text-align:center;color:var(--muted);padding:30px}
-
-/* ======================= tooltip / toasts ======================= */
-.tooltip{position:fixed;z-index:60;pointer-events:none;background:var(--tip-bg);color:var(--tip-fg);border-radius:10px;padding:10px 12px;min-width:180px;box-shadow:var(--shadow-lg);font-size:.8rem}
-.tooltip .hd{display:block;margin-bottom:6px;font-size:.82rem}
-.tooltip .tr{display:flex;align-items:center;gap:8px;padding:1.5px 0}
-.tooltip .tr i{width:9px;height:9px;border-radius:3px;flex:none}
-.tooltip .tr span{color:var(--tip-sub)}
-.tooltip .tr b{margin-left:auto}
-.tooltip .tt{display:flex;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid #ffffff1f;font-weight:700}
-.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:80;display:grid;gap:8px;justify-items:center}
-@keyframes up{from{opacity:0;transform:translateY(8px)}}
-.toast{background:var(--tip-bg);color:var(--tip-fg);padding:11px 18px;border-radius:12px;font-size:.85rem;font-weight:500;box-shadow:var(--shadow-lg);animation:up .25s ease}
-.toast.error{border-left:3px solid var(--bad)}
-.toast.bye{opacity:0;transform:translateY(6px);transition:.25s}
-
-/* ======================= login ======================= */
-#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(900px 480px at 50% -120px,rgba(37,99,235,.16),transparent 70%),var(--bg)}
-.login-card{width:100%;max-width:400px;padding:34px 30px;display:grid;gap:14px}
-.login-card .mark{width:44px;height:44px;font-size:1.1rem;border-radius:12px}
-.login-card h1{font-size:1.28rem;letter-spacing:-.01em;line-height:1.3}
-.login-card label{font-size:.8rem;font-weight:600;color:var(--muted)}
-.pwrow{display:flex;gap:8px}
-.pwrow input{flex:1;letter-spacing:.12em}
-.err{min-height:1.3em;color:var(--bad);font-size:.85rem;margin:0}
-.login-foot{display:flex;justify-content:space-between;gap:10px;color:var(--muted-2);font-size:.72rem}
-
-/* ======================= footer ======================= */
-.foot{max-width:1240px;margin:0 auto;padding:8px 20px 26px;color:var(--muted-2);font-size:.73rem;display:flex;gap:8px 16px;flex-wrap:wrap;justify-content:space-between}
-
-/* ======================= misc ======================= */
-@media (max-width:640px){
-  .tb-in{padding:10px 14px}
-  .wrap{padding:16px 14px 8px}
-  .dates{margin-left:0;width:100%}
-  .dlab input{width:calc(50% - 10px);min-width:0}
-  .kpi b.num{font-size:1.55rem}
-}
-@media print{
-  .tb-actions,.filters,.progress,#csv,#printBtn,.toasts,.tooltip,.foot{display:none!important}
-  body{background:#fff}
-  .card{box-shadow:none;break-inside:avoid}
-  .tscroll{max-height:none;overflow:visible}
-  .bars i,.track i,.delta,.mark{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-}
+th{position:sticky;top:0;background:var(--card);font-weight:600}
+.muted,#info{color:var(--muted)}#msg:empty{display:none}#msg{border-left:4px solid var(--paint);padding:8px 12px;background:var(--card)}
 </style>
 </head>
 <body>
-<noscript><div style="padding:20px;text-align:center">This dashboard needs JavaScript to run.</div></noscript>
-
-<!-- ======================= login ======================= -->
 <form id="login">
-  <div class="card login-card">
-    <span class="mark" aria-hidden="true">M</span>
-    <h1>METI Production Dashboard</h1>
-    <p class="muted" style="margin:0;font-size:.9rem">Sign in with your National ID to view your submitted tasks.</p>
-    <label for="pw">National ID (14 digits)</label>
-    <div class="pwrow">
-      <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="14" placeholder="••••••••••••••" autofocus>
-      <button type="button" class="ibtn" id="eye" aria-label="Show national ID" title="Show / hide">
-        <svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        <svg class="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-      </button>
-    </div>
-    <button class="btn pri block" id="go">Sign in</button>
-    <p id="err" role="alert" class="err"></p>
-    <div class="login-foot"><span>METI internal tool</span><span>Authorized employees only</span></div>
+  <div>
+    <div class="lane"></div>
+    <h1>Production Dashboard</h1>
+    <div>Sign in to see the tasks you submitted at METI.</div>
+    <label for="pw">National ID</label>
+    <input id="pw" type="password" inputmode="numeric" maxlength="14" autocomplete="off" required>
+    <label for="pin">PIN (only if you were given one)</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <button id="go">Sign in</button>
+    <div id="err" role="alert"></div>
   </div>
 </form>
-
-<!-- ======================= app ======================= -->
-<div id="app" hidden>
-  <header class="topbar">
-    <div class="tb-in">
-      <div class="brand">
-        <span class="mark" aria-hidden="true">M</span>
-        <span class="brand-t"><b>METI</b><span>Production Dashboard</span></span>
-      </div>
-      <div class="tb-actions">
-        <span class="user chip" id="who" title="Signed in"></span>
-        <button class="ibtn" id="ref" type="button" title="Refresh now" aria-label="Refresh now">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-        </button>
-        <button class="ibtn" id="theme" type="button" title="Theme" aria-label="Theme">
-          <svg class="ic ic-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg>
-          <svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-        <button class="ibtn" id="out" type="button" title="Sign out" aria-label="Sign out">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        </button>
-      </div>
-    </div>
+<div id="dash" hidden>
+  <header>
+    <div><h1>Production Dashboard</h1><span id="who"></span><button id="ref" type="button">Refresh</button><button id="out" type="button">Sign out</button></div>
+    <div class="lane" style="display:block;padding:0;max-width:none"></div>
   </header>
-  <div class="progress" id="progress" aria-hidden="true"><i></i></div>
-
-  <main class="wrap">
-    <!-- period filters -->
-    <section class="card">
-      <div class="filters">
-        <div class="seg" id="presets" role="group" aria-label="Period"></div>
-        <div class="dates">
-          <label class="dlab">From <input type="date" id="from"></label>
-          <label class="dlab">To <input type="date" id="to"></label>
-        </div>
-      </div>
-      <div class="info" id="info" aria-live="polite"></div>
-    </section>
-
-    <div class="kpis" id="kpis"></div>
-
-    <div class="row2">
-      <section class="card">
-        <div class="card-h"><h2>Daily output</h2><span class="hint">stacked per shift day · hover for details</span></div>
-        <div class="cols" id="chart"></div>
-        <div class="legend" id="legend"></div>
-      </section>
-      <section class="card mixc">
-        <div class="card-h"><h2>Task mix</h2><span class="hint">in this period</span></div>
-        <div class="mix" id="mix"></div>
-      </section>
+  <main>
+    <div>
+      <div class="bar" id="presets" role="group" aria-label="Period"></div>
+      <div class="bar" style="margin-top:8px"><label>From <input type="date" id="from"></label><label>To <input type="date" id="to"></label></div>
     </div>
-
-    <section class="card">
-      <div class="card-h">
-        <h2>Daily breakdown</h2>
-        <span style="display:flex;gap:8px">
-          <button class="btn ghost sm" id="csv" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>CSV
-          </button>
-          <button class="btn ghost sm" id="printBtn" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print
-          </button>
-        </span>
-      </div>
-      <div class="tscroll">
-        <table>
-          <thead><tr><th>Shift day</th><th>LiDAR FP</th><th>LiDAR QA</th><th>Lane Line FP</th><th>Lane Line QA</th><th>Total</th></tr></thead>
-          <tbody id="rows"></tbody>
-          <tfoot id="tfoot"></tfoot>
-        </table>
-      </div>
+    <div id="info" aria-live="polite"></div>
+    <div id="msg" role="alert"></div>
+    <section class="panel sum">
+      <div><span class="num" id="total"></span>tasks submitted</div>
+      <div id="families"></div>
     </section>
+    <section class="panel"><h2>Daily output</h2><div class="chart" id="chart"></div><div class="keys" id="legend" style="margin-top:12px"></div></section>
+    <section class="panel"><h2>Daily breakdown</h2><div class="scroll"><table>
+      <thead><tr><th>Shift day</th><th>LiDAR FP</th><th>LiDAR QA</th><th>Lane Line FP</th><th>Lane Line QA</th><th>Total</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div></section>
   </main>
-
-  <footer class="foot">
-    <span>METI · Production Dashboard v2 — internal tool, authorized employees only.</span>
-    <span>Auto-refreshes every 5 minutes while this tab is visible.</span>
-  </footer>
 </div>
-
-<div id="tooltip" class="tooltip" hidden></div>
-<div id="toasts" class="toasts" aria-live="polite"></div>
-
 <script>
-'use strict';
-/* =========================================================================
- * METI Production Dashboard — client v2
- * Single file, no build step, no frameworks (~6 KB of JS). Talks to the
- * Apps Script web app (Code.gs v2). Also works against the v1 backend —
- * the `rev`/`unchanged` optimisation simply turns itself off.
- * ========================================================================= */
-
-// Paste your Apps Script web app URL (the one ending with /exec)
+// Paste your Apps Script web app URL (ends with /exec)
 const API_URL = 'https://script.google.com/macros/s/AKfycbwJco4GlXxD6Od9M7gvgSYGDD6zaCHaxSKKLFi8PVgv9TxeIkCAtRf_A6b2v_DMGVUu/exec';
 
-const LABELS = ['LiDAR FP', 'LiDAR QA', 'Lane Line FP', 'Lane Line QA'];
-const PRESETS = { 'Yesterday': 1, 'Last 7 days': 7, 'Last 14 days': 14, 'Last 30 days': 30, 'All time': 0 };
-const REFRESH_MS = 5 * 60 * 1000;   // auto-refresh while the tab is visible
-const SESSION_HOURS = 12;
-const BAR_H = 180;                  // px — keep in sync with CSS (.bars)
-
 const $ = id => document.getElementById(id);
-const add = arr => arr.reduce((x, y) => x + y, 0);
-const fmtInt = v => v.toLocaleString();
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const prettyDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const timeStr = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const LABELS = ['LiDAR FP', 'LiDAR QA', 'Lane Line FP', 'Lane Line QA'];
+const PRESETS = { Yesterday: 1, 'Last 7 days': 7, 'Last 14 days': 14, 'Last 30 days': 30, 'All time': 0 };
+let token = '', data = null, preset = 'Yesterday', updated = '', busy = false;
+try { token = sessionStorage.getItem('token') || ''; sessionStorage.removeItem('id'); } catch (e) {}
 
-// Cairo-based "today" (same as v1 — all presets are Cairo days).
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
 const back = n => new Date(Date.parse(today()) - n * 864e5).toISOString().slice(0, 10);
-
-const S = { id: '', name: '', days: {}, rev: '', preset: 'Yesterday', updated: 0, seq: 0, lastLoad: 0 };
-
-/* storage with private-mode-safe wrappers */
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-};
-const sess = {
-  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
-  del(k) { try { sessionStorage.removeItem(k); } catch (e) {} },
-};
-
-/* ======================= period maths ======================= */
+const add = a => a.reduce((x, y) => x + Number(y), 0);
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const key = i => `<span class="key" style="--k:var(--c${i})">`;
 
 function range() {
-  if (S.preset === 'Custom') return [$('from').value || '0000', $('to').value || '9999'];
-  const n = PRESETS[S.preset];
+  if (preset === 'Custom') return [$('from').value || '0000', $('to').value || '9999'];
+  const n = PRESETS[preset];
   return n ? [back(n), back(1)] : ['0000', '9999'];
 }
 
-/** The equivalent period immediately before the current one (for deltas). */
-function prevRange() {
-  const [a, b] = range();
-  if (a === '0000' || b === '9999') return null;
-  const len = Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
-  const shift = t => new Date(t).toISOString().slice(0, 10);
-  return [shift(Date.parse(a) - len * 864e5), shift(Date.parse(b) - len * 864e5)];
-}
-
-function delta(cur, prev) {
-  if (prev === null || prev === undefined) return { cls: 'flat', txt: '—' };
-  if (!prev && !cur) return { cls: 'flat', txt: '±0%' };
-  if (!prev) return { cls: 'up', txt: 'new' };
-  const p = Math.round((cur - prev) / prev * 100);
-  if (!p) return { cls: 'flat', txt: '±0%' };
-  return p > 0 ? { cls: 'up', txt: '▲ ' + p + '%' } : { cls: 'down', txt: '▼ ' + (-p) + '%' };
-}
-
-/* ======================= rendering ======================= */
-
 function render() {
-  const [a, b] = range();
-  const all = Object.keys(S.days).sort();
+  const [a, b] = range(), all = Object.keys(data.days).sort();
   const days = all.filter(d => d >= a && d <= b);
-  const sumDay = d => add(S.days[d]);
-  const tot = LABELS.map((_, i) => add(days.map(d => S.days[d][i])));
-  const total = add(tot);
-  const max = Math.max(1, ...days.map(sumDay));
-  const pv = prevRange();
-  const prevTot = pv ? LABELS.map((_, i) => add(all.filter(d => d >= pv[0] && d <= pv[1]).map(d => S.days[d][i]))) : null;
+  const tot = LABELS.map((_, i) => add(days.map(d => data.days[d][i])));
+  const total = add(tot), max = Math.max(1, ...days.map(d => add(data.days[d])));
+  const none = 'No submitted tasks in this period. Choose a longer one.';
 
-  $('who').textContent = S.name || 'Employee';
-  renderKpis(days, tot, total, prevTot);
-  renderChart(days, max);
-  renderMix(tot, total);
-  renderTable(days, tot, total);
-  renderInfo(a, b, all, days);
-  [...$('presets').children].forEach(el => el.setAttribute('aria-pressed', String(el.dataset.name === S.preset)));
-}
-
-function renderKpis(days, tot, total, prevTot) {
-  const active = days.length;
-  const avg = active ? total / active : 0;
-  const peak = days.reduce((m, d) => { const v = add(S.days[d]); return v > m.v ? { v, d } : m; }, { v: 0, d: '' });
-  const kpi = (label, v, color, d, sub) =>
-    '<div class="kpi card" style="--k:' + color + '">' +
-    '<div class="kpi-top"><span class="dot"></span><span>' + label + '</span></div>' +
-    '<b class="num">' + fmtInt(v) + '</b>' +
-    '<div class="kpi-sub">' + (d ? '<span class="delta ' + d.cls + '" title="vs the previous comparable period">' + d.txt + '</span>' : '') +
-    '<span class="kpi-sub2">' + (sub || '') + '</span></div></div>';
-  const cards = [
-    kpi('Total submitted', total, 'var(--pri)', delta(total, prevTot ? add(prevTot) : null),
-        active ? active + ' active ' + (active === 1 ? 'day' : 'days') + ' · ' + avg.toFixed(1) + '/day' : ''),
-    ...LABELS.map((l, i) => kpi(l, tot[i], 'var(--c' + i + ')', delta(tot[i], prevTot ? prevTot[i] : null), '')),
-    kpi('Busiest day', peak.v, 'var(--c3)', null, peak.d ? prettyDate(peak.d) : '—'),
-  ];
-  $('kpis').innerHTML = cards.join('');
-}
-
-function renderChart(days, max) {
-  const html = days.map(d => {
-    const v = S.days[d];
-    const segs = v.map((n, i) => n > 0 ? '<i style="height:' + (n / max * BAR_H).toFixed(1) + 'px;background:var(--c' + i + ')"></i>' : '').join('');
-    const aria = prettyDate(d) + ': ' + LABELS.map((l, i) => l + ' ' + v[i]).join(', ');
-    return '<div class="col" tabindex="0" data-d="' + d + '" aria-label="' + aria + '">' +
-      '<div class="bars">' + segs + '</div><span class="dt">' + d.slice(5) + '</span></div>';
-  }).join('');
-  $('chart').innerHTML = html || '<div class="empty">No submitted tasks in this period.</div>';
-  $('chart').classList.toggle('is-empty', !days.length);
-  $('legend').innerHTML = LABELS.map((l, i) => '<span style="--k:var(--c' + i + ')">' + l + '</span>').join('');
-  hideTip();
-}
-
-function renderMix(tot, total) {
-  $('mix').innerHTML = LABELS.map((l, i) => {
-    const p = total ? Math.round(tot[i] / total * 100) : 0;
-    return '<div class="mixrow" style="--k:var(--c' + i + ')">' +
-      '<div class="mh"><span class="l">' + l + '</span><span class="v">' + fmtInt(tot[i]) + ' · ' + p + '%</span></div>' +
-      '<div class="track"><i style="width:' + p + '%"></i></div></div>';
-  }).join('');
-}
-
-function renderTable(days, tot, total) {
+  $('who').textContent = data.name;
+  $('total').textContent = total.toLocaleString();
+  $('families').innerHTML = [['LiDAR', 0], ['Lane Line', 2]].map(([name, i]) =>
+    `<div style="margin-bottom:14px"><div class="row"><span>${name}</span><b class="num">${(tot[i] + tot[i + 1]).toLocaleString()}</b></div>` +
+    `<div class="split">${[i, i + 1].map(j => `<i style="width:${total ? tot[j] / total * 100 : 0}%;background:var(--c${j})"></i>`).join('')}</div>` +
+    `<div class="keys">${key(i)}FP ${tot[i].toLocaleString()}</span>${key(i + 1)}QA ${tot[i + 1].toLocaleString()}</span></div></div>`).join('');
+  $('chart').innerHTML = days.map(d => `<div class="col" title="${esc(d)}: ${LABELS.map((l, i) => l + ' ' + Number(data.days[d][i])).join(', ')}">${add(data.days[d])}` +
+    data.days[d].map((v, i) => `<i style="height:${Number(v) / max * 190}px;background:var(--c${i})"></i>`).join('') +
+    `<span>${esc(d.slice(5))}</span></div>`).join('') || `<p class="muted">${none}</p>`;
+  $('legend').innerHTML = LABELS.map((l, i) => `${key(i)}${l}</span>`).join('');
   $('rows').innerHTML = [...days].reverse().map(d =>
-    '<tr><td>' + prettyDate(d) + '</td>' + S.days[d].map(v => '<td>' + fmtInt(v) + '</td>').join('') +
-    '<td><b>' + fmtInt(add(S.days[d])) + '</b></td></tr>'
-  ).join('') || '<tr class="none"><td colspan="6">No submitted tasks in this period.</td></tr>';
-  $('tfoot').innerHTML = days.length
-    ? '<tr><td>Period total</td>' + tot.map(v => '<td>' + fmtInt(v) + '</td>').join('') + '<td>' + fmtInt(total) + '</td></tr>'
-    : '';
+    `<tr><td>${esc(d)}</td>${data.days[d].map(v => `<td>${Number(v)}</td>`).join('')}<td><strong>${add(data.days[d])}</strong></td></tr>`
+  ).join('') || `<tr><td colspan="6">${none}</td></tr>`;
+
+  const shown = preset === 'All time' ? 'All time' : a === b ? a : `${a === '0000' ? 'Start' : a} to ${b === '9999' ? 'latest' : b}`;
+  $('info').textContent = `Showing ${shown}. Your latest day is ${all[all.length - 1] || 'none'}. Updated ${updated}.`;
+  [...$('presets').children].forEach(x => x.setAttribute('aria-pressed', x.textContent === preset));
 }
 
-function renderInfo(a, b, all, days) {
-  const label = S.preset === 'Custom' ? 'Custom range' : S.preset;
-  const span = S.preset === 'All time' ? 'All time' : (a === '0000' ? 'Start' : a) + ' → ' + (b === '9999' ? 'latest' : b);
-  $('info').innerHTML = '<b>' + label + '</b> · ' + span + ' · ' + days.length + ' day' + (days.length === 1 ? '' : 's') +
-    ' with data · latest day with your data: <b>' + (all.at(-1) || 'none') + '</b> · updated ' + (S.updated ? timeStr(S.updated) : '—');
+const post = body => fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json());
+
+function endSession(message) {
+  token = ''; data = null;
+  try { sessionStorage.removeItem('token'); } catch (e) {}
+  $('dash').hidden = true; $('login').hidden = false;
+  $('who').textContent = $('rows').textContent = $('chart').textContent = '';
+  $('err').textContent = message || '';
 }
 
-/* ======================= API layer ======================= */
-
-async function api(payload) {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 30000);
+async function load(credentials) {
+  if (busy) return;
+  busy = true;
+  $('go').disabled = $('ref').disabled = $('out').disabled = true;
+  $('go').textContent = 'Signing in…';
+  $('err').textContent = $('msg').textContent = '';
   try {
-    // A plain string body (text/plain) avoids a CORS preflight, which Apps Script cannot answer.
-    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload), signal: ctl.signal });
-    if (!res.ok) throw new Error('Server error (HTTP ' + res.status + ').');
-    return await res.json();
-  } finally { clearTimeout(t); }
-}
-
-/** Retry network hiccups (2 backoff retries) before giving up. */
-async function callApi(payload) {
-  for (let a = 0; ; a++) {
-    try { return await api(payload); }
-    catch (e) {
-      const net = e instanceof TypeError || e.name === 'AbortError';
-      if (!net || a >= 2) throw e;
-      await sleep(700 * 2 ** a);
+    // A plain string body avoids a CORS preflight, which Apps Script cannot answer.
+    const r = await post(credentials || { token, rev: data ? data.rev : '' });
+    if (r.signedOut) return endSession(r.error);
+    if (r.error) throw new Error(r.error);
+    if (r.token) {
+      token = r.token;
+      try { sessionStorage.setItem('token', token); } catch (e) {}
+      $('pw').value = $('pin').value = '';
     }
-  }
-}
-
-async function load() {
-  if (!/^https?:\/\//.test(API_URL)) {
-    const msg = 'Setup: paste your Apps Script /exec URL into API_URL at the top of the <script>.';
-    if ($('app').hidden) $('err').textContent = msg; else toast(msg, 'error');
-    return;
-  }
-  const seq = ++S.seq;
-  const first = $('app').hidden;
-  if (first) { $('login').hidden = true; $('app').hidden = false; }
-  setLoading(true);
-  let r;
-  try {
-    r = await callApi({ id: S.id, rev: S.rev || undefined });
+    if (!r.unchanged) data = r;
+    updated = new Date().toLocaleTimeString();
+    $('login').hidden = true; $('dash').hidden = false;
+    render();
   } catch (e) {
-    return fail(seq, first, (e instanceof TypeError || e.name === 'AbortError')
-      ? 'Cannot reach the server — check your connection and try again.' : e.message);
-  }
-  if (r.error) return fail(seq, first, r.error);
-  if (seq !== S.seq) { setLoading(false); return; }   // a newer load superseded this one
-  S.lastLoad = Date.now();
-  if (!r.unchanged) { S.days = r.days || {}; S.name = r.name || ''; S.rev = r.rev || ''; }
-  S.updated = Date.now();
-  saveSession();
-  render();
-  setLoading(false);
-}
-
-function fail(seq, wasFirst, msg) {
-  setLoading(false);
-  if (seq !== S.seq) return;
-  if (wasFirst) {
-    S.id = ''; S.rev = '';
-    $('app').hidden = true; $('login').hidden = false;
-    $('err').textContent = msg;
-  } else {
-    toast(msg, 'error');
+    const text = e instanceof TypeError || e instanceof SyntaxError ? 'Cannot reach the server. Check your connection and try again.' : e.message;
+    $(data ? 'msg' : 'err').textContent = text;
+  } finally {
+    busy = false;
+    $('go').disabled = $('ref').disabled = $('out').disabled = false;
+    $('go').textContent = 'Sign in';
   }
 }
-
-function setLoading(on) {
-  $('progress').classList.toggle('on', on);
-  $('ref').disabled = on;
-  $('ref').classList.toggle('busy', on);
-  if ($('login').hidden) return;
-  $('go').disabled = on;
-  $('go').textContent = on ? 'Signing in…' : 'Sign in';
-}
-
-/* ======================= session ======================= */
-
-function saveSession() {
-  sess.set('meti.id', S.id);
-  sess.set('meti.exp', String(Date.now() + SESSION_HOURS * 3600e3));
-}
-function session() {
-  const id = sess.get('meti.id');
-  const exp = Number(sess.get('meti.exp') || 0);
-  return exp > Date.now() ? id : null;
-}
-function signOut() { sess.del('meti.id'); sess.del('meti.exp'); location.reload(); }
-function checkSession() {
-  if (!S.id || !sess.get('meti.exp')) return;
-  if (Number(sess.get('meti.exp')) <= Date.now()) signOut();   // expired → back to login
-}
-
-/* ======================= UI plumbing ======================= */
-
-function toast(msg, kind) {
-  const el = document.createElement('div');
-  el.className = 'toast' + (kind === 'error' ? ' error' : '');
-  el.textContent = msg;
-  $('toasts').append(el);
-  setTimeout(() => { el.classList.add('bye'); setTimeout(() => el.remove(), 350); }, 4200);
-}
-
-/* chart tooltip */
-const tip = $('tooltip');
-function showTip(col) {
-  const d = col.dataset.d, v = S.days[d] || [0, 0, 0, 0];
-  tip.innerHTML = '<b class="hd">' + prettyDate(d) + '</b>' +
-    LABELS.map((l, i) => '<div class="tr"><i style="background:var(--c' + i + ')"></i><span>' + l + '</span><b>' + v[i] + '</b></div>').join('') +
-    '<div class="tt"><span>Total</span><b>' + add(v) + '</b></div>';
-  tip.hidden = false;
-  const r = col.getBoundingClientRect();
-  const w = tip.offsetWidth, h = tip.offsetHeight;
-  let x = r.left + r.width / 2 - w / 2;
-  x = Math.max(8, Math.min(x, innerWidth - w - 8));
-  let y = r.top - h - 10;
-  if (y < 8) y = r.bottom + 10;
-  tip.style.left = x + 'px';
-  tip.style.top = y + 'px';
-}
-function hideTip() { tip.hidden = true; }
-$('chart').addEventListener('pointerover', e => { const c = e.target.closest('.col'); if (c) showTip(c); });
-$('chart').addEventListener('pointerleave', hideTip);
-$('chart').addEventListener('focusin', e => { const c = e.target.closest('.col'); if (c) showTip(c); });
-$('chart').addEventListener('focusout', hideTip);
-$('chart').addEventListener('scroll', hideTip);
-window.addEventListener('resize', hideTip);
-
-/* theme: auto → light → dark */
-const CYCLES = { auto: 'light', light: 'dark', dark: 'auto' };
-let theme = store.get('meti.theme') || 'auto';
-function applyTheme() {
-  if (theme === 'auto') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = theme;
-  $('theme').title = 'Theme: ' + theme + (theme === 'auto' ? ' (follows system)' : '');
-  $('theme').setAttribute('aria-label', $('theme').title);
-}
-$('theme').onclick = () => { theme = CYCLES[theme]; store.set('meti.theme', theme); applyTheme(); };
-
-/* CSV export (client-side from the loaded data) */
-function exportCsv() {
-  const [a, b] = range();
-  const days = Object.keys(S.days).sort().filter(d => d >= a && d <= b);
-  if (!days.length) { toast('No data to export for this period.'); return; }
-  const tot = LABELS.map((_, i) => add(days.map(d => S.days[d][i])));
-  const lines = ['Shift Day,' + LABELS.join(',') + ',Total'];
-  days.forEach(d => lines.push([d, ...S.days[d], add(S.days[d])].join(',')));
-  lines.push(['Period total', ...tot, add(tot)].join(','));
-  const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-  const link = Object.assign(document.createElement('a'), { href: url, download: 'meti-production_' + a + '_to_' + b + '.csv' });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
-}
-
-/* ======================= wiring ======================= */
 
 Object.keys(PRESETS).forEach(name => {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = name;
-  b.dataset.name = name;
-  b.onclick = () => { S.preset = name; $('from').value = $('to').value = ''; render(); };
+  b.onclick = () => { preset = name; $('from').value = $('to').value = ''; render(); };
   $('presets').append(b);
 });
-
-function onDate() {
-  const f = $('from').value, t = $('to').value;
-  if (f && t && f > t) { toast('“From” is after “To” — check the dates.'); return; }
-  S.preset = 'Custom';
-  render();
-}
-$('from').onchange = $('to').onchange = onDate;
-
+$('from').onchange = $('to').onchange = () => { preset = 'Custom'; render(); };
+// Accept Arabic-Indic digits too
+const digits = v => v.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632);
 $('login').onsubmit = e => {
   e.preventDefault();
-  S.id = $('pw').value.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632);   // accept Arabic-Indic digits
-  if (!/^\d{14}$/.test(S.id)) { $('err').textContent = 'National ID must be exactly 14 digits.'; return; }
-  $('err').textContent = '';
-  load();
+  load({ id: digits($('pw').value), pin: digits($('pin').value) });
 };
-$('ref').onclick = load;
-$('out').onclick = signOut;
-$('csv').onclick = exportCsv;
-$('printBtn').onclick = () => window.print();
+$('ref').onclick = () => load();
+$('out').onclick = () => { post({ token, logout: true }).catch(() => {}); endSession(); };
 
-$('eye').onclick = () => {
-  const show = $('pw').type === 'password';
-  $('pw').type = show ? 'text' : 'password';
-  document.querySelector('.ic-eye').hidden = show;
-  document.querySelector('.ic-eye-off').hidden = !show;
-  $('eye').setAttribute('aria-label', show ? 'Hide national ID' : 'Show national ID');
-};
+const auto = () => { if (data && !document.hidden) load(); };
+setInterval(auto, 300000);
+document.addEventListener('visibilitychange', auto);
 
-/* auto-refresh: every 5 minutes and when the user returns to the tab */
-setInterval(() => { if (S.id && !document.hidden) load(); }, REFRESH_MS);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && S.id && Date.now() - S.lastLoad > 60000) load();
-});
-setInterval(checkSession, 60000);
-
-/* boot */
-applyTheme();
-const saved = session();
-if (saved) { S.id = saved; load(); }
+if (token) load();
 </script>
 </body>
 </html>
