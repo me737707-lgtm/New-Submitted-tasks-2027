@@ -6,66 +6,86 @@
 <title>METI - Production Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f8fafc;--card:#fff;--fg:#1e293b;--muted:#475569;--line:#dbe4f3;--pri:#1e40af;--on:#fff;--a:#1e40af;--b:#b45309;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--fg:#e6edf8;--muted:#a7b4ca;--line:#26344f;--pri:#93b4ff;--on:#0b1220;--a:#93b4ff;--b:#fbbf24;color-scheme:dark}}
+:root{--bg:#f1f5f9;--card:#fff;--fg:#0f172a;--muted:#475569;--line:#e2e8f0;--pri:#1e40af;--on:#fff;--nav:#0b1a3a;--c0:#1e40af;--c1:#3b82f6;--c2:#b45309;--c3:#f59e0b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#070d1a;--card:#101a2e;--fg:#e8eefa;--muted:#9fb0cc;--line:#22304d;--pri:#93b4ff;--on:#070d1a;--nav:#0b1326;--c0:#5b82f0;--c1:#9cc2ff;--c2:#d97706;--c3:#fcd34d;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Fira Sans",system-ui,sans-serif}
-main{max-width:960px;margin:auto;padding:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Fira Sans",system-ui,sans-serif}
 [hidden]{display:none!important}
-h1{font-size:1.35rem;margin:0;color:var(--pri)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-#login{max-width:360px;margin:12vh auto}
-label{display:block;color:var(--muted);font-size:.875rem}
-input,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);padding:0 12px;background:var(--card);color:var(--fg)}
+h1,h2{margin:0;line-height:1.3}h1{font-size:1.25rem}h2{font-size:.95rem;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 3px #0f172a14;min-width:0}
+.muted{color:var(--muted);font-size:.85rem}
+input,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);padding:0 14px;background:var(--card);color:var(--fg)}
+button{cursor:pointer;transition:background .15s,border-color .15s}button:hover{border-color:var(--pri)}button:disabled{opacity:.6}
+.pri,button[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}
+:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at top,#1e3a8a,#0b1a3a 70%)}
+#login .card{width:100%;max-width:400px;padding:32px}
 #login input,#login button{width:100%;margin-top:8px}
-button{cursor:pointer}
-button.pri,button[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}
-button:disabled{opacity:.6}
-:focus-visible{outline:3px solid var(--b);outline-offset:2px}
-header,.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-header>div{flex:1}
-.muted{color:var(--muted);font-size:.875rem}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
-.kpis b{display:block;font-size:2rem;font-variant-numeric:tabular-nums;color:var(--a)}
-.kpis .qa b{color:var(--b)}
-.scroll{overflow-x:auto}
+.brand{font-weight:700;letter-spacing:.2em;color:var(--pri);font-size:.8rem}
+nav{background:var(--nav);color:#fff;padding:12px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav .brand{color:#93c5fd;display:block}nav>div{flex:1}
+nav button{background:transparent;color:#fff;border-color:#ffffff40}
+#who{font-weight:500}
+main{max-width:1200px;margin:auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar label{display:flex;gap:6px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpis .card{border-top:4px solid var(--k)}
+.kpis b{display:block;font-size:2.1rem;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.wide{grid-column:span 2}@media(max-width:760px){.wide{grid-column:auto}}
+.chart{display:flex;align-items:flex-end;gap:8px;height:240px;overflow-x:auto}
+.col{flex:1 0 34px;max-width:72px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.75rem;color:var(--muted)}
+.col i{display:block;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:.8rem}
+.legend span::before,.mix span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);margin-right:6px}
+.mix{margin-bottom:14px}.mix div{display:flex;justify-content:space-between}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--k)}
+.scroll{overflow:auto;max-height:420px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
 th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
-th{color:var(--muted);font-size:.875rem;font-weight:500}
-td i{display:block;height:4px;background:var(--a);border-radius:2px;margin-top:2px}
-#err,#msg{color:var(--b);min-height:1.5em}
+th{position:sticky;top:0;background:var(--card);color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+#err,#msg{color:var(--c2)}#msg:empty{display:none}
 </style>
 </head>
 <body>
-<main>
-  <form id="login" class="card">
-    <h1>METI - Production Dashboard</h1>
+<form id="login">
+  <div class="card">
+    <span class="brand">METI</span>
+    <h1>Production Dashboard</h1>
+    <p class="muted">Sign in to view your submitted tasks.</p>
     <label for="pw">National ID (password)</label>
     <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required>
     <button class="pri" id="go">Sign in</button>
     <div id="err" role="alert"></div>
-  </form>
-
-  <section id="dash" hidden>
-    <header>
-      <div><h1>METI - Production Dashboard</h1><span id="who"></span></div>
-      <button id="ref">Refresh</button><button id="out">Sign out</button>
-    </header>
-    <div class="bar" id="presets" role="group" aria-label="Period"></div>
-    <div class="bar">
-      <label>From <input type="date" id="from"></label>
-      <label>To <input type="date" id="to"></label>
+  </div>
+</form>
+<section id="dash" hidden>
+  <nav>
+    <div><span class="brand">METI</span><h1>Production Dashboard</h1></div>
+    <span id="who"></span><button id="ref" type="button">Refresh</button><button id="out" type="button">Sign out</button>
+  </nav>
+  <main>
+    <div class="card">
+      <div class="bar" id="presets" role="group" aria-label="Period"></div>
+      <div class="bar" style="margin-top:10px">
+        <label>From <input type="date" id="from"></label>
+        <label>To <input type="date" id="to"></label>
+      </div>
+      <div class="muted" id="info" aria-live="polite" style="margin-top:8px"></div>
     </div>
-    <p class="muted" id="info" aria-live="polite"></p>
     <div id="msg" role="alert"></div>
     <div class="kpis" id="kpis"></div>
-    <div class="card scroll"><table>
+    <div class="two">
+      <div class="card wide"><h2>Daily output</h2><div class="chart" id="chart"></div><div class="legend" id="legend"></div></div>
+      <div class="card"><h2>Task mix</h2><div id="mix"></div></div>
+    </div>
+    <div class="card"><h2>Daily breakdown</h2><div class="scroll"><table>
       <thead><tr><th>Shift day</th><th>LiDAR FP</th><th>LiDAR QA</th><th>Lane Line FP</th><th>Lane Line QA</th><th>Total</th></tr></thead>
       <tbody id="rows"></tbody>
-    </table></div>
-  </section>
-</main>
+    </table></div></div>
+  </main>
+</section>
 <script>
 // Paste your Apps Script web app URL (ends with /exec)
 const API_URL = 'https://script.google.com/macros/s/AKfycbwJco4GlXxD6Od9M7gvgSYGDD6zaCHaxSKKLFi8PVgv9TxeIkCAtRf_A6b2v_DMGVUu/exec';
@@ -86,18 +106,29 @@ function range() {
 
 function render() {
   const [a, b] = range(), all = Object.keys(data.days).sort();
-  const days = all.filter(d => d >= a && d <= b).reverse();
-  const sum = d => data.days[d].reduce((x, y) => x + y, 0);
-  const tot = [0, 1, 2, 3].map(i => days.reduce((s, d) => s + data.days[d][i], 0));
-  const max = Math.max(1, ...days.map(sum));
-  const card = (label, v, cls) => `<div class="card ${cls}">${label}<b>${v}</b></div>`;
+  const days = all.filter(d => d >= a && d <= b);
+  const add = arr => arr.reduce((x, y) => x + y, 0);
+  const sum = d => add(data.days[d]);
+  const tot = LABELS.map((_, i) => add(days.map(d => data.days[d][i])));
+  const total = add(tot), max = Math.max(1, ...days.map(sum));
+  const k = i => `style="--k:var(--c${i})"`;
+  const card = (label, v, color) => `<div class="card" style="--k:${color}"><span class="muted">${label}</span><b>${v.toLocaleString()}</b></div>`;
+  const none = 'No submitted tasks in this period.';
 
   $('who').textContent = data.name;
-  $('kpis').innerHTML = card('Total submitted', tot.reduce((x, y) => x + y), '') +
-    tot.map((v, i) => card(LABELS[i], v, i % 2 ? 'qa' : '')).join('');
-  $('rows').innerHTML = days.map(d =>
-    `<tr><td>${d}</td>${data.days[d].map(v => `<td>${v}</td>`).join('')}<td><strong>${sum(d)}</strong><i style="width:${sum(d) / max * 100}%"></i></td></tr>`
-  ).join('') || '<tr><td colspan="6">No submitted tasks in this period.</td></tr>';
+  $('kpis').innerHTML = card('Total submitted', total, 'var(--pri)') +
+    tot.map((v, i) => card(LABELS[i], v, `var(--c${i})`)).join('');
+  $('chart').innerHTML = days.map(d => `<div class="col" title="${d}: ${LABELS.map((l, i) => l + ' ' + data.days[d][i]).join(', ')}">${sum(d)}` +
+    data.days[d].map((v, i) => `<i style="height:${v / max * 180}px;background:var(--c${i})"></i>`).join('') +
+    `<span>${d.slice(5)}</span></div>`).join('') || `<p class="muted">${none}</p>`;
+  $('legend').innerHTML = LABELS.map((l, i) => `<span ${k(i)}>${l}</span>`).join('');
+  $('mix').innerHTML = tot.map((v, i) => {
+    const p = total ? Math.round(v / total * 100) : 0;
+    return `<div class="mix" ${k(i)}><div><span>${LABELS[i]}</span><strong>${p}%</strong></div><div class="track"><i style="width:${p}%"></i></div></div>`;
+  }).join('');
+  $('rows').innerHTML = [...days].reverse().map(d =>
+    `<tr><td>${d}</td>${data.days[d].map(v => `<td>${v}</td>`).join('')}<td><strong>${sum(d)}</strong></td></tr>`
+  ).join('') || `<tr><td colspan="6">${none}</td></tr>`;
 
   const shown = preset === 'All time' ? 'All time' : a === b ? a : `${a === '0000' ? 'Start' : a} to ${b === '9999' ? 'latest' : b}`;
   $('info').textContent = `${shown} · Latest day with your data: ${all.at(-1) || 'none'} · Updated ${updated}`;
