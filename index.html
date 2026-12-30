@@ -3,90 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
 <title>METI - Production Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eceef1;--card:#fff;--fg:#171b22;--muted:#545d6b;--line:#d8dce2;--road:#171b22;--paint:#f2b705;--c0:#0f6e68;--c1:#59b8ad;--c2:#6d46b8;--c3:#ab8ee6;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1217;--card:#181d25;--fg:#eef1f5;--muted:#a2acbb;--line:#2b333f;--road:#07090c;--c0:#2fa89d;--c1:#8fded5;--c2:#8d68d8;--c3:#c9b2f5;color-scheme:dark}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Barlow,system-ui,sans-serif}
-h1,h2{margin:0;line-height:1.2;font-weight:600}h1{font-size:1.3rem}h2{font-size:1.05rem;margin-bottom:16px}
-input,button{font:inherit;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
-button{cursor:pointer}button:hover{border-color:var(--fg)}button:disabled{opacity:.6;cursor:wait}
-button.pri,button[aria-pressed=true]{background:var(--fg);color:var(--card);border-color:var(--fg)}
-:focus-visible{outline:3px solid var(--paint);outline-offset:2px}
-.lane{height:5px;background:repeating-linear-gradient(90deg,var(--paint) 0 36px,transparent 36px 60px)}
-#login{min-height:100vh;display:grid;place-content:center;padding:16px;background:var(--road);color:#fff}
-#login>div{width:min(380px,100vw - 32px)}
-#login h1{font-size:2.2rem;margin:20px 0 4px}
-#login label{display:block;margin-top:16px}
-#login input,#login button{width:100%;margin-top:6px}
-#login button{margin-top:20px;background:var(--paint);border-color:var(--paint);color:#171b22;font-weight:600}
-#err{color:#ffd15c;margin-top:12px}
-header{background:var(--road);color:#fff}
-header>div{max-width:1100px;margin:auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-header h1{flex:1}header button{background:none;color:#fff;border-color:#ffffff50}
-main{max-width:1100px;margin:auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+:root{--bg:#f1f5f9;--card:#fff;--fg:#0f172a;--muted:#475569;--line:#e2e8f0;--pri:#1e40af;--on:#fff;--nav:#0b1a3a;--c0:#1e40af;--c1:#3b82f6;--c2:#b45309;--c3:#f59e0b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#070d1a;--card:#101a2e;--fg:#e8eefa;--muted:#9fb0cc;--line:#22304d;--pri:#93b4ff;--on:#070d1a;--nav:#0b1326;--c0:#5b82f0;--c1:#9cc2ff;--c2:#d97706;--c3:#fcd34d;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Fira Sans",system-ui,sans-serif}
+[hidden]{display:none!important}
+h1,h2{margin:0;line-height:1.3}h1{font-size:1.25rem}h2{font-size:.95rem;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 3px #0f172a14;min-width:0}
+.muted{color:var(--muted);font-size:.85rem}
+input,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);padding:0 14px;background:var(--card);color:var(--fg)}
+button{cursor:pointer;transition:background .15s,border-color .15s}button:hover{border-color:var(--pri)}button:disabled{opacity:.6}
+.pri,button[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}
+:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at top,#1e3a8a,#0b1a3a 70%)}
+#login .card{width:100%;max-width:400px;padding:32px}
+#login input,#login button{width:100%;margin-top:8px}
+.brand{font-weight:700;letter-spacing:.2em;color:var(--pri);font-size:.8rem}
+nav{background:var(--nav);color:#fff;padding:12px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav .brand{color:#93c5fd;display:block}nav>div{flex:1}
+nav button{background:transparent;color:#fff;border-color:#ffffff40}
+#who{font-weight:500}
+main{max-width:1200px;margin:auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar label{display:flex;gap:6px;align-items:center}
-section.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;align-items:center}
-.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
-#total{font-size:clamp(4rem,14vw,6.5rem);display:block}
-.row{display:flex;justify-content:space-between;gap:8px}
-.row b{font-size:1.8rem}
-.split{display:flex;height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}
-.key::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--k)}
-.keys{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:.9rem}
-.chart{display:flex;gap:6px;height:250px;overflow-x:auto;border-bottom:2px solid var(--fg)}
-.col{flex:1 0 34px;max-width:64px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.8rem}
-.col i{flex:none}.col span{color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpis .card{border-top:4px solid var(--k)}
+.kpis b{display:block;font-size:2.1rem;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.wide{grid-column:span 2}@media(max-width:760px){.wide{grid-column:auto}}
+.chart{display:flex;align-items:flex-end;gap:8px;height:240px;overflow-x:auto}
+.col{flex:1 0 34px;max-width:72px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.75rem;color:var(--muted)}
+.col i{display:block;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:.8rem}
+.legend span::before,.mix span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);margin-right:6px}
+.mix{margin-bottom:14px}.mix div{display:flex;justify-content:space-between}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--k)}
 .scroll{overflow:auto;max-height:420px}
-table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
 th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
-th{position:sticky;top:0;background:var(--card);font-weight:600}
-.muted,#info{color:var(--muted)}#msg:empty{display:none}#msg{border-left:4px solid var(--paint);padding:8px 12px;background:var(--card)}
+th{position:sticky;top:0;background:var(--card);color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+#err,#msg{color:var(--c2)}#msg:empty{display:none}
 </style>
 </head>
 <body>
 <form id="login">
-  <div>
-    <div class="lane"></div>
+  <div class="card">
+    <span class="brand">METI</span>
     <h1>Production Dashboard</h1>
-    <div>Sign in to see the tasks you submitted at METI.</div>
-    <label for="pw">National ID</label>
-    <input id="pw" type="password" inputmode="numeric" maxlength="14" autocomplete="off" required>
-    <label for="pin">PIN (only if you were given one)</label>
-    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
-    <button id="go">Sign in</button>
+    <p class="muted">Sign in to view your submitted tasks.</p>
+    <label for="pw">National ID (password)</label>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <button class="pri" id="go">Sign in</button>
     <div id="err" role="alert"></div>
   </div>
 </form>
-<div id="dash" hidden>
-  <header>
-    <div><h1>Production Dashboard</h1><span id="who"></span><button id="ref" type="button">Refresh</button><button id="out" type="button">Sign out</button></div>
-    <div class="lane" style="display:block;padding:0;max-width:none"></div>
-  </header>
+<section id="dash" hidden>
+  <nav>
+    <div><span class="brand">METI</span><h1>Production Dashboard</h1></div>
+    <span id="who"></span><button id="ref" type="button">Refresh</button><button id="out" type="button">Sign out</button>
+  </nav>
   <main>
-    <div>
+    <div class="card">
       <div class="bar" id="presets" role="group" aria-label="Period"></div>
-      <div class="bar" style="margin-top:8px"><label>From <input type="date" id="from"></label><label>To <input type="date" id="to"></label></div>
+      <div class="bar" style="margin-top:10px">
+        <label>From <input type="date" id="from"></label>
+        <label>To <input type="date" id="to"></label>
+      </div>
+      <div class="muted" id="info" aria-live="polite" style="margin-top:8px"></div>
     </div>
-    <div id="info" aria-live="polite"></div>
     <div id="msg" role="alert"></div>
-    <section class="panel sum">
-      <div><span class="num" id="total"></span>tasks submitted</div>
-      <div id="families"></div>
-    </section>
-    <section class="panel"><h2>Daily output</h2><div class="chart" id="chart"></div><div class="keys" id="legend" style="margin-top:12px"></div></section>
-    <section class="panel"><h2>Daily breakdown</h2><div class="scroll"><table>
+    <div class="kpis" id="kpis"></div>
+    <div class="two">
+      <div class="card wide"><h2>Daily output</h2><div class="chart" id="chart"></div><div class="legend" id="legend"></div></div>
+      <div class="card"><h2>Task mix</h2><div id="mix"></div></div>
+    </div>
+    <div class="card"><h2>Daily breakdown</h2><div class="scroll"><table>
       <thead><tr><th>Shift day</th><th>LiDAR FP</th><th>LiDAR QA</th><th>Lane Line FP</th><th>Lane Line QA</th><th>Total</th></tr></thead>
       <tbody id="rows"></tbody>
-    </table></div></section>
+    </table></div></div>
   </main>
-</div>
+</section>
 <script>
 // Paste your Apps Script web app URL (ends with /exec)
 const API_URL = 'https://script.google.com/macros/s/AKfycbwJco4GlXxD6Od9M7gvgSYGDD6zaCHaxSKKLFi8PVgv9TxeIkCAtRf_A6b2v_DMGVUu/exec';
@@ -94,14 +93,10 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwJco4GlXxD6Od9M7gvgSYG
 const $ = id => document.getElementById(id);
 const LABELS = ['LiDAR FP', 'LiDAR QA', 'Lane Line FP', 'Lane Line QA'];
 const PRESETS = { Yesterday: 1, 'Last 7 days': 7, 'Last 14 days': 14, 'Last 30 days': 30, 'All time': 0 };
-let token = '', data = null, preset = 'Yesterday', updated = '', busy = false;
-try { token = sessionStorage.getItem('token') || ''; sessionStorage.removeItem('id'); } catch (e) {}
+let id = '', data = null, preset = 'Yesterday', updated = '';
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
 const back = n => new Date(Date.parse(today()) - n * 864e5).toISOString().slice(0, 10);
-const add = a => a.reduce((x, y) => x + Number(y), 0);
-const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const key = i => `<span class="key" style="--k:var(--c${i})">`;
 
 function range() {
   if (preset === 'Custom') return [$('from').value || '0000', $('to').value || '9999'];
@@ -112,70 +107,61 @@ function range() {
 function render() {
   const [a, b] = range(), all = Object.keys(data.days).sort();
   const days = all.filter(d => d >= a && d <= b);
+  const add = arr => arr.reduce((x, y) => x + y, 0);
+  const sum = d => add(data.days[d]);
   const tot = LABELS.map((_, i) => add(days.map(d => data.days[d][i])));
-  const total = add(tot), max = Math.max(1, ...days.map(d => add(data.days[d])));
-  const none = 'No submitted tasks in this period. Choose a longer one.';
+  const total = add(tot), max = Math.max(1, ...days.map(sum));
+  const k = i => `style="--k:var(--c${i})"`;
+  const card = (label, v, color) => `<div class="card" style="--k:${color}"><span class="muted">${label}</span><b>${v.toLocaleString()}</b></div>`;
+  const none = 'No submitted tasks in this period.';
 
   $('who').textContent = data.name;
-  $('total').textContent = total.toLocaleString();
-  $('families').innerHTML = [['LiDAR', 0], ['Lane Line', 2]].map(([name, i]) =>
-    `<div style="margin-bottom:14px"><div class="row"><span>${name}</span><b class="num">${(tot[i] + tot[i + 1]).toLocaleString()}</b></div>` +
-    `<div class="split">${[i, i + 1].map(j => `<i style="width:${total ? tot[j] / total * 100 : 0}%;background:var(--c${j})"></i>`).join('')}</div>` +
-    `<div class="keys">${key(i)}FP ${tot[i].toLocaleString()}</span>${key(i + 1)}QA ${tot[i + 1].toLocaleString()}</span></div></div>`).join('');
-  $('chart').innerHTML = days.map(d => `<div class="col" title="${esc(d)}: ${LABELS.map((l, i) => l + ' ' + Number(data.days[d][i])).join(', ')}">${add(data.days[d])}` +
-    data.days[d].map((v, i) => `<i style="height:${Number(v) / max * 190}px;background:var(--c${i})"></i>`).join('') +
-    `<span>${esc(d.slice(5))}</span></div>`).join('') || `<p class="muted">${none}</p>`;
-  $('legend').innerHTML = LABELS.map((l, i) => `${key(i)}${l}</span>`).join('');
+  $('kpis').innerHTML = card('Total submitted', total, 'var(--pri)') +
+    tot.map((v, i) => card(LABELS[i], v, `var(--c${i})`)).join('');
+  $('chart').innerHTML = days.map(d => `<div class="col" title="${d}: ${LABELS.map((l, i) => l + ' ' + data.days[d][i]).join(', ')}">${sum(d)}` +
+    data.days[d].map((v, i) => `<i style="height:${v / max * 180}px;background:var(--c${i})"></i>`).join('') +
+    `<span>${d.slice(5)}</span></div>`).join('') || `<p class="muted">${none}</p>`;
+  $('legend').innerHTML = LABELS.map((l, i) => `<span ${k(i)}>${l}</span>`).join('');
+  $('mix').innerHTML = tot.map((v, i) => {
+    const p = total ? Math.round(v / total * 100) : 0;
+    return `<div class="mix" ${k(i)}><div><span>${LABELS[i]}</span><strong>${p}%</strong></div><div class="track"><i style="width:${p}%"></i></div></div>`;
+  }).join('');
   $('rows').innerHTML = [...days].reverse().map(d =>
-    `<tr><td>${esc(d)}</td>${data.days[d].map(v => `<td>${Number(v)}</td>`).join('')}<td><strong>${add(data.days[d])}</strong></td></tr>`
+    `<tr><td>${d}</td>${data.days[d].map(v => `<td>${v}</td>`).join('')}<td><strong>${sum(d)}</strong></td></tr>`
   ).join('') || `<tr><td colspan="6">${none}</td></tr>`;
 
   const shown = preset === 'All time' ? 'All time' : a === b ? a : `${a === '0000' ? 'Start' : a} to ${b === '9999' ? 'latest' : b}`;
-  $('info').textContent = `Showing ${shown}. Your latest day is ${all[all.length - 1] || 'none'}. Updated ${updated}.`;
+  $('info').textContent = `${shown} · Latest day with your data: ${all.at(-1) || 'none'} · Updated ${updated}`;
   [...$('presets').children].forEach(x => x.setAttribute('aria-pressed', x.textContent === preset));
 }
 
-const post = body => fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json());
-
-function endSession(message) {
-  token = ''; data = null;
-  try { sessionStorage.removeItem('token'); } catch (e) {}
-  $('dash').hidden = true; $('login').hidden = false;
-  $('who').textContent = $('rows').textContent = $('chart').textContent = '';
-  $('err').textContent = message || '';
-}
-
-async function load(credentials) {
-  if (busy) return;
-  busy = true;
-  $('go').disabled = $('ref').disabled = $('out').disabled = true;
-  $('go').textContent = 'Signing in…';
+async function load() {
+  const asked = id;
+  $('go').disabled = $('ref').disabled = true;
+  $('go').textContent = 'Loading…';
   $('err').textContent = $('msg').textContent = '';
   try {
     // A plain string body avoids a CORS preflight, which Apps Script cannot answer.
-    const r = await post(credentials || { token, rev: data ? data.rev : '' });
-    if (r.signedOut) return endSession(r.error);
+    const r = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ id: asked }) })).json();
+    if (asked !== id) return;
     if (r.error) throw new Error(r.error);
-    if (r.token) {
-      token = r.token;
-      try { sessionStorage.setItem('token', token); } catch (e) {}
-      $('pw').value = $('pin').value = '';
-    }
-    if (!r.unchanged) data = r;
+    data = r;
     updated = new Date().toLocaleTimeString();
-    $('login').hidden = true; $('dash').hidden = false;
+    sessionStorage.setItem('id', id);
+    $('login').hidden = true;
+    $('dash').hidden = false;
+    $('pw').value = '';
     render();
   } catch (e) {
-    const text = e instanceof TypeError || e instanceof SyntaxError ? 'Cannot reach the server. Check your connection and try again.' : e.message;
+    const text = e instanceof TypeError || e instanceof SyntaxError ? 'Cannot reach the server. Try again.' : e.message;
     $(data ? 'msg' : 'err').textContent = text;
   } finally {
-    busy = false;
-    $('go').disabled = $('ref').disabled = $('out').disabled = false;
+    $('go').disabled = $('ref').disabled = false;
     $('go').textContent = 'Sign in';
   }
 }
 
-Object.keys(PRESETS).forEach(name => {
+[...Object.keys(PRESETS)].forEach(name => {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = name;
@@ -183,20 +169,22 @@ Object.keys(PRESETS).forEach(name => {
   $('presets').append(b);
 });
 $('from').onchange = $('to').onchange = () => { preset = 'Custom'; render(); };
-// Accept Arabic-Indic digits too
-const digits = v => v.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632);
 $('login').onsubmit = e => {
   e.preventDefault();
-  load({ id: digits($('pw').value), pin: digits($('pin').value) });
+  // Accept Arabic-Indic digits too
+  id = $('pw').value.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632);
+  load();
 };
-$('ref').onclick = () => load();
-$('out').onclick = () => { post({ token, logout: true }).catch(() => {}); endSession(); };
+$('ref').onclick = load;
+$('out').onclick = () => { sessionStorage.removeItem('id'); location.reload(); };
 
+// Auto refresh: every 5 minutes and when the user returns to the tab
 const auto = () => { if (data && !document.hidden) load(); };
 setInterval(auto, 300000);
 document.addEventListener('visibilitychange', auto);
 
-if (token) load();
+id = sessionStorage.getItem('id') || '';
+if (id) load();
 </script>
 </body>
 </html>
