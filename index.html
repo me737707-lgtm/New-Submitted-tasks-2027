@@ -2116,7 +2116,7 @@
     function updateModeIndicators() {
       const isLive = Boolean(state.apiUrl);
       document.getElementById("login-mode-dot").className = isLive ? "live-dot live-dot-on" : "live-dot live-dot-warn";
-      document.getElementById("login-mode-label").textContent = isLive ? "Live Sheet" : "Demo Mode";
+      document.getElementById("login-mode-label").textContent = isLive ? "Live" : "Demo Mode";
       document.getElementById("demo-helper-box").classList.toggle("hidden", isLive);
       document.getElementById("admin-passcode-group").classList.toggle("hidden", !isLive);
     }
