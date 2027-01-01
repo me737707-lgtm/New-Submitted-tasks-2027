@@ -1,190 +1,2604 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>METI - Production Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f1f5f9;--card:#fff;--fg:#0f172a;--muted:#475569;--line:#e2e8f0;--pri:#1e40af;--on:#fff;--nav:#0b1a3a;--c0:#1e40af;--c1:#3b82f6;--c2:#b45309;--c3:#f59e0b;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#070d1a;--card:#101a2e;--fg:#e8eefa;--muted:#9fb0cc;--line:#22304d;--pri:#93b4ff;--on:#070d1a;--nav:#0b1326;--c0:#5b82f0;--c1:#9cc2ff;--c2:#d97706;--c3:#fcd34d;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Fira Sans",system-ui,sans-serif}
-[hidden]{display:none!important}
-h1,h2{margin:0;line-height:1.3}h1{font-size:1.25rem}h2{font-size:.95rem;margin-bottom:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 3px #0f172a14;min-width:0}
-.muted{color:var(--muted);font-size:.85rem}
-input,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);padding:0 14px;background:var(--card);color:var(--fg)}
-button{cursor:pointer;transition:background .15s,border-color .15s}button:hover{border-color:var(--pri)}button:disabled{opacity:.6}
-.pri,button[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}
-:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
-#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at top,#1e3a8a,#0b1a3a 70%)}
-#login .card{width:100%;max-width:400px;padding:32px}
-#login input,#login button{width:100%;margin-top:8px}
-.brand{font-weight:700;letter-spacing:.2em;color:var(--pri);font-size:.8rem}
-nav{background:var(--nav);color:#fff;padding:12px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-nav .brand{color:#93c5fd;display:block}nav>div{flex:1}
-nav button{background:transparent;color:#fff;border-color:#ffffff40}
-#who{font-weight:500}
-main{max-width:1200px;margin:auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar label{display:flex;gap:6px;align-items:center}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.kpis .card{border-top:4px solid var(--k)}
-.kpis b{display:block;font-size:2.1rem;font-variant-numeric:tabular-nums}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
-.wide{grid-column:span 2}@media(max-width:760px){.wide{grid-column:auto}}
-.chart{display:flex;align-items:flex-end;gap:8px;height:240px;overflow-x:auto}
-.col{flex:1 0 34px;max-width:72px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.75rem;color:var(--muted)}
-.col i{display:block;flex:none}
-.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:.8rem}
-.legend span::before,.mix span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);margin-right:6px}
-.mix{margin-bottom:14px}.mix div{display:flex;justify-content:space-between}
-.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--k)}
-.scroll{overflow:auto;max-height:420px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
-th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-th{position:sticky;top:0;background:var(--card);color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
-#err,#msg{color:var(--c2)}#msg:empty{display:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>METI-Production Dashboard: LIDAR and Lane Line Submissions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@200..500,0,0..100&display=swap" rel="stylesheet" />
+  <style>
+    /* Hallmark · shape: app screen · genre: modern-minimal · theme: Vantage · vantage: terrain/steel · deal: manual · redesign: full · scope: app · v2.0.0 */
+    /* Critique: Replaced placeholder box mark with the animated dual-chevron METI SVG logo, removed the user-facing API button, added live Today filtering, renamed to METI-Production Dashboard, and added automatic live-target sync polling. */
+
+    :root {
+      color-scheme: dark;
+
+      /* Vantage Steel Surfaces & Ink */
+      --color-paper: oklch(13.5% 0.012 235);
+      --color-paper-2: oklch(17% 0.014 235);
+      --color-paper-3: oklch(21% 0.016 235);
+      --color-ink: oklch(95% 0.006 230);
+      --color-ink-2: oklch(82% 0.012 230);
+      --color-muted: oklch(66% 0.016 230);
+      --color-rule: oklch(27% 0.014 235);
+      --color-rule-2: oklch(34% 0.016 235);
+
+      /* Vantage Chromatic Lime Accent (Found, Live, Focus, Primary Action Only) */
+      --color-accent: oklch(89% 0.19 126);
+      --color-accent-hi: oklch(93% 0.17 126);
+      --color-accent-ink: oklch(19% 0.04 126);
+      --color-focus: oklch(89% 0.19 126);
+      --color-accent-bg: oklch(89% 0.19 126 / 0.14);
+
+      /* Official METI Brand Mark Blue Stops */
+      --brand-blue-hi: oklch(66% 0.21 255);
+      --brand-blue-lo: oklch(49% 0.24 264);
+
+      /* Point-Cloud Steel Ramp (Data Series Only) */
+      --point-lo: oklch(42% 0.04 245);
+      --point-mid: oklch(70% 0.04 232);
+      --point-hi: oklch(96% 0.02 215);
+      --color-slot: oklch(21% 0.016 235);
+
+      /* Semantic Status Tokens */
+      --color-warn: oklch(82% 0.14 82);
+      --color-warn-bg: oklch(82% 0.14 82 / 0.14);
+      --color-danger: oklch(74% 0.16 24);
+      --color-danger-bg: oklch(74% 0.16 24 / 0.14);
+      --color-scrim: oklch(8% 0.01 235 / 0.76);
+      --color-hover: oklch(95% 0.006 230 / 0.06);
+
+      /* Typography */
+      --font-display: "Geologica", ui-sans-serif, system-ui, sans-serif;
+      --font-body: "Geologica", ui-sans-serif, system-ui, sans-serif;
+      --tracking-display: -0.035em;
+      --display-weight: 300;
+
+      /* Geometry & Hairlines */
+      --radius-card: 4px;
+      --radius-pill: 999px;
+      --rule-hair: 1px;
+      --tick: 10px;
+      --shadow-card: none;
+
+      /* Fixed App Type Scale (1.15 ratio) */
+      --text-xs: 0.75rem;
+      --text-sm: 0.8125rem;
+      --text-base: 0.875rem;
+      --text-md: 1rem;
+      --text-lg: 1.1875rem;
+      --text-xl: 1.5rem;
+      --text-2xl: 2.125rem;
+      --text-hero: clamp(1.85rem, 3.2vw, 2.5rem);
+
+      /* Spacing Scale */
+      --sp-1: 0.25rem;
+      --sp-2: 0.5rem;
+      --sp-3: 0.75rem;
+      --sp-4: 1rem;
+      --sp-5: 1.25rem;
+      --sp-6: 1.5rem;
+      --sp-8: 2rem;
+
+      /* Controls & Motion */
+      --ctrl-h: 34px;
+      --ctrl-h-lg: 42px;
+      --dur-fast: 140ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --color-paper: oklch(96.5% 0.006 235);
+      --color-paper-2: oklch(99% 0.003 235);
+      --color-paper-3: oklch(92.5% 0.009 235);
+      --color-ink: oklch(18% 0.014 235);
+      --color-ink-2: oklch(34% 0.014 235);
+      --color-muted: oklch(48% 0.016 235);
+      --color-rule: oklch(85% 0.01 235);
+      --color-rule-2: oklch(72% 0.014 235);
+
+      --color-accent: oklch(86% 0.19 126);
+      --color-accent-hi: oklch(81% 0.19 126);
+      --color-accent-ink: oklch(18% 0.04 126);
+      --color-focus: oklch(48% 0.14 130);
+      --color-accent-bg: oklch(86% 0.19 126 / 0.28);
+
+      --brand-blue-hi: oklch(58% 0.22 256);
+      --brand-blue-lo: oklch(44% 0.24 264);
+
+      --point-lo: oklch(68% 0.03 235);
+      --point-mid: oklch(46% 0.04 238);
+      --point-hi: oklch(24% 0.03 240);
+      --color-slot: oklch(91% 0.008 235);
+
+      --color-warn: oklch(46% 0.12 78);
+      --color-warn-bg: oklch(82% 0.14 82 / 0.2);
+      --color-danger: oklch(48% 0.17 24);
+      --color-danger-bg: oklch(56% 0.17 24 / 0.13);
+      --color-scrim: oklch(16% 0.012 235 / 0.45);
+      --color-hover: oklch(18% 0.014 235 / 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      overflow-x: clip;
+      scrollbar-color: var(--color-rule-2) var(--color-paper);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: clip;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      font-weight: 300;
+      font-variation-settings: "SHRP" 0;
+      line-height: 1.55;
+      background-color: var(--color-paper);
+      color: var(--color-ink-2);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      font-weight: var(--display-weight);
+      font-variation-settings: "SHRP" 100;
+      letter-spacing: var(--tracking-display);
+      color: var(--color-ink);
+      overflow-wrap: break-word;
+      min-width: 0;
+      text-wrap: balance;
+    }
+
+    h1 { font-size: var(--text-hero); line-height: 1.06; }
+    h2 { font-size: var(--text-lg); font-weight: 400; line-height: 1.2; }
+    h3 { font-size: var(--text-base); font-weight: 400; line-height: 1.25; }
+
+    strong { color: var(--color-ink); font-weight: 400; }
+
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; font-weight: 400; }
+    .secondary { color: var(--color-muted); font-size: var(--text-xs); line-height: 1.45; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .icon { width: 15px; height: 15px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+    .icon-sm { width: 14px; height: 14px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+
+    /* Layout Primitives */
+    .stack-xs { display: flex; flex-direction: column; gap: var(--sp-1); }
+    .stack-sm { display: flex; flex-direction: column; gap: var(--sp-2); }
+    .stack { display: flex; flex-direction: column; gap: var(--sp-4); }
+    .stack-lg { display: flex; flex-direction: column; gap: var(--sp-6); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+    .row-lg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+
+    /* Animated METI Official SVG Logo (Dual Slanted Blue Parallelograms) */
+    .meti-logo {
+      width: 38px;
+      height: 30px;
+      flex-shrink: 0;
+      display: block;
+      overflow: visible;
+    }
+    .meti-wing-top {
+      transform-origin: 24px 14px;
+      animation: meti-glide-top 3.6s ease-in-out infinite;
+    }
+    .meti-wing-bottom {
+      transform-origin: 14px 22px;
+      animation: meti-glide-bottom 3.6s ease-in-out infinite;
+    }
+    @keyframes meti-glide-top {
+      0%, 100% { transform: translate(0, 0); opacity: 1; }
+      50% { transform: translate(1.8px, -1.2px); opacity: 0.9; }
+    }
+    @keyframes meti-glide-bottom {
+      0%, 100% { transform: translate(0, 0); opacity: 0.95; }
+      50% { transform: translate(-1.6px, 1.2px); opacity: 1; }
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: var(--text-base);
+      font-weight: 500;
+      font-variation-settings: "SHRP" 100;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
+      line-height: 1.2;
+    }
+
+    /* Vantage Hairline & Corner-Ticked Surfaces (Flat, Zero Shadow) */
+    .panel {
+      position: relative;
+      background-color: var(--color-paper-2);
+      border: var(--rule-hair) solid var(--color-rule);
+      border-radius: var(--radius-card);
+      padding: var(--sp-5);
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-flush {
+      position: relative;
+      background-color: var(--color-paper-2);
+      border: var(--rule-hair) solid var(--color-rule);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .ticks::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      border-radius: var(--radius-card);
+      background:
+        linear-gradient(to right, var(--color-rule-2) var(--tick), transparent var(--tick)) 0 0 / 100% 1px no-repeat,
+        linear-gradient(to left, var(--color-rule-2) var(--tick), transparent var(--tick)) 100% 0 / 100% 1px no-repeat,
+        linear-gradient(to right, var(--color-rule-2) var(--tick), transparent var(--tick)) 0 100% / 100% 1px no-repeat,
+        linear-gradient(to left, var(--color-rule-2) var(--tick), transparent var(--tick)) 100% 100% / 100% 1px no-repeat,
+        linear-gradient(to bottom, var(--color-rule-2) var(--tick), transparent var(--tick)) 0 0 / 1px 100% no-repeat,
+        linear-gradient(to top, var(--color-rule-2) var(--tick), transparent var(--tick)) 0 100% / 1px 100% no-repeat,
+        linear-gradient(to bottom, var(--color-rule-2) var(--tick), transparent var(--tick)) 100% 0 / 1px 100% no-repeat,
+        linear-gradient(to top, var(--color-rule-2) var(--tick), transparent var(--tick)) 100% 100% / 1px 100% no-repeat;
+    }
+
+    .panel-header {
+      padding: var(--sp-4) var(--sp-5);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+    }
+
+    /* Form Controls & Pills */
+    label {
+      display: block;
+      font-size: var(--text-xs);
+      font-weight: 400;
+      color: var(--color-muted);
+      margin-bottom: var(--sp-1);
+    }
+
+    input, select {
+      width: 100%;
+      min-height: var(--ctrl-h);
+      padding: 0 var(--sp-3);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 400;
+      color: var(--color-ink);
+      background-color: var(--color-paper);
+      border: var(--rule-hair) solid var(--color-rule-2);
+      border-radius: var(--radius-card);
+      caret-color: var(--color-accent);
+      transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    }
+
+    input.lg { min-height: var(--ctrl-h-lg); font-size: var(--text-md); }
+
+    input::placeholder { color: var(--color-muted); opacity: 0.75; }
+
+    input:focus, select:focus {
+      border-color: var(--color-focus);
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      min-height: var(--ctrl-h);
+      padding: 0 var(--sp-4);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 400;
+      color: var(--color-ink);
+      background-color: transparent;
+      border: var(--rule-hair) solid var(--color-rule-2);
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--color-hover);
+      border-color: var(--color-muted);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      border-color: var(--color-accent);
+      font-weight: 400;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background-color: var(--color-accent-hi);
+      border-color: var(--color-accent-hi);
+    }
+
+    button.ghost {
+      border-color: transparent;
+      color: var(--color-ink-2);
+      padding: 0 var(--sp-3);
+    }
+
+    button.ghost:hover:not(:disabled) {
+      background-color: var(--color-hover);
+      border-color: transparent;
+      color: var(--color-ink);
+    }
+
+    button.icon-btn {
+      width: var(--ctrl-h);
+      padding: 0;
+    }
+
+    button.lg {
+      min-height: var(--ctrl-h-lg);
+      padding: 0 var(--sp-5);
+      font-size: var(--text-base);
+    }
+
+    button:disabled, input:disabled, select:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    /* Status Pills & Real Live Indicators */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-1);
+      min-height: 24px;
+      padding: 0 var(--sp-2);
+      border-radius: var(--radius-pill);
+      font-size: var(--text-xs);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      border: var(--rule-hair) solid var(--color-rule);
+      background-color: var(--color-paper-3);
+      color: var(--color-ink-2);
+      white-space: nowrap;
+    }
+
+    .badge-accent {
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      border-color: var(--color-accent);
+    }
+
+    .badge-success {
+      background-color: var(--color-accent-bg);
+      color: var(--color-ink);
+      border-color: var(--color-accent);
+    }
+
+    .badge-warning {
+      background-color: var(--color-warn-bg);
+      color: var(--color-warn);
+      border-color: var(--color-warn);
+    }
+
+    .badge-error {
+      background-color: var(--color-danger-bg);
+      color: var(--color-danger);
+      border-color: var(--color-danger);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .live-dot-on { background-color: var(--color-accent); }
+    .live-dot-warn { background-color: var(--color-warn); }
+
+    .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-lidar-fp { background-color: var(--color-accent); }
+    .swatch-lidar-qa { background-color: var(--point-hi); }
+    .swatch-lane-fp { background-color: var(--point-mid); }
+    .swatch-lane-qa { background-color: var(--point-lo); }
+
+    /* =====================================================================
+       VIEW 1: VANTAGE SIGN-IN SCREEN
+       ===================================================================== */
+    .auth-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: var(--sp-6);
+    }
+
+    .auth-topbar {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding-bottom: var(--sp-4);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .auth-main {
+      width: 100%;
+      max-width: 1080px;
+      margin: var(--sp-8) auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 430px);
+      gap: var(--sp-8);
+      align-items: center;
+    }
+
+    .auth-brief {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-6);
+      min-width: 0;
+    }
+
+    .auth-lead {
+      max-width: 46ch;
+      font-size: var(--text-md);
+      color: var(--color-ink-2);
+    }
+
+    .queue-spec {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: var(--rule-hair) solid var(--color-rule);
+      border-left: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .queue-spec-cell {
+      padding: var(--sp-3) var(--sp-4);
+      border-right: var(--rule-hair) solid var(--color-rule);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+    }
+
+    .queue-spec-name {
+      color: var(--color-ink);
+      font-size: var(--text-sm);
+      font-weight: 400;
+    }
+
+    .auth-panel {
+      padding: var(--sp-6);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      padding-right: 42px;
+      letter-spacing: 0.1em;
+    }
+
+    .input-action {
+      position: absolute;
+      right: 6px;
+      min-height: 28px;
+      width: 28px;
+      padding: 0;
+      border-color: transparent;
+      color: var(--color-muted);
+    }
+
+    .nid-progress {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 3px;
+      margin-top: var(--sp-2);
+    }
+
+    .nid-seg {
+      height: 2px;
+      background-color: var(--color-rule);
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+    .nid-seg.filled { background-color: var(--point-mid); }
+    .nid-seg.complete { background-color: var(--color-accent); }
+
+    .alert-box {
+      padding: var(--sp-3);
+      border-radius: var(--radius-card);
+      border: var(--rule-hair) solid var(--color-rule);
+      font-size: var(--text-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--sp-2);
+    }
+    .alert-error { color: var(--color-danger); background-color: var(--color-danger-bg); border-color: var(--color-danger); }
+    .alert-success { color: var(--color-ink); background-color: var(--color-accent-bg); border-color: var(--color-accent); }
+
+    .hairline { height: 1px; background-color: var(--color-rule); width: 100%; }
+
+    .demo-list {
+      display: flex;
+      flex-direction: column;
+      border-top: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .demo-row {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--sp-2) var(--sp-1);
+      border: 0;
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+      border-radius: 0;
+      justify-content: space-between;
+      text-align: start;
+      background-color: transparent;
+    }
+
+    .demo-row:hover:not(:disabled) {
+      background-color: var(--color-hover);
+      border-color: var(--color-rule);
+    }
+
+    .auth-footer {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding-top: var(--sp-4);
+      border-top: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .queue-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-4);
+      font-size: var(--text-xs);
+      color: var(--color-muted);
+    }
+
+    /* =====================================================================
+       VIEW 2: VANTAGE OPERATOR DASHBOARD
+       ===================================================================== */
+    .dash-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--color-paper);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .dash-header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: var(--sp-3) var(--sp-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+    }
+
+    .dash-identity {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      min-width: 0;
+    }
+
+    .dash-identity-text { min-width: 0; }
+
+    .dash-main {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: var(--sp-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-6);
+    }
+
+    /* Date Preset Strip */
+    .filter-strip {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+      padding-bottom: var(--sp-4);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-1);
+    }
+
+    .preset-btn {
+      min-height: 32px;
+      padding: 0 var(--sp-3);
+      border-color: transparent;
+      color: var(--color-muted);
+    }
+
+    .preset-btn[aria-selected="true"] {
+      background-color: var(--color-paper-3);
+      border-color: var(--color-rule-2);
+      color: var(--color-ink);
+    }
+
+    .custom-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      align-items: end;
+      gap: var(--sp-3);
+      padding-top: var(--sp-3);
+      border-top: var(--rule-hair) solid var(--color-rule);
+    }
+
+    /* Signature Object: Smart Daily Target Ledger (Flat Hairline Grid, No Nested Cards) */
+    .target-ledger-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      border-top: var(--rule-hair) solid var(--color-rule);
+      border-left: var(--rule-hair) solid var(--color-rule);
+      margin-top: var(--sp-4);
+    }
+
+    .target-cell {
+      padding: var(--sp-3) var(--sp-4);
+      border-right: var(--rule-hair) solid var(--color-rule);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+    }
+
+    .target-cell-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      font-size: var(--text-xs);
+      color: var(--color-muted);
+    }
+
+    .target-cell-val {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      font-weight: 300;
+      font-variation-settings: "SHRP" 100;
+      line-height: 1.1;
+      color: var(--color-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .target-track {
+      width: 100%;
+      height: 2px;
+      background-color: var(--color-rule);
+      overflow: hidden;
+    }
+
+    .target-fill {
+      height: 100%;
+      background-color: var(--point-mid);
+    }
+
+    .target-fill.met {
+      background-color: var(--color-accent);
+    }
+
+    /* KPI Statement Strip */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: var(--sp-5);
+      padding-top: var(--sp-4);
+      border-top: var(--rule-hair) solid var(--color-rule);
+      gap: var(--sp-4);
+    }
+
+    .metric-cell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+      padding-right: var(--sp-4);
+      border-right: var(--rule-hair) solid var(--color-rule);
+      min-width: 0;
+    }
+    .metric-cell:last-child { border-right: 0; padding-right: 0; }
+
+    .metric-val {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      font-weight: 200;
+      font-variation-settings: "SHRP" 100;
+      letter-spacing: var(--tracking-display);
+      line-height: 1.05;
+      color: var(--color-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .split-pair {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-3);
+      font-size: var(--text-xs);
+      color: var(--color-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Analytics Row */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--sp-5);
+      align-items: stretch;
+    }
+
+    /* Vantage SVG Bar Chart (Solid 1px Gridlines, Steel-to-Lime Ramp, <= 22px Bars) */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-3);
+      font-size: var(--text-xs);
+      color: var(--color-muted);
+    }
+
+    .chart-readout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      padding: var(--sp-2) 0;
+      border-top: var(--rule-hair) solid var(--color-rule);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+      font-size: var(--text-xs);
+      font-variant-numeric: tabular-nums;
+      min-height: 36px;
+    }
+
+    .chart-svg-wrap {
+      width: 100%;
+      height: 236px;
+      position: relative;
+      margin-top: var(--sp-2);
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-grid-line {
+      stroke: var(--color-rule);
+      stroke-width: 1;
+    }
+
+    .chart-axis-line {
+      stroke: var(--color-rule-2);
+      stroke-width: 1;
+    }
+
+    .chart-tick {
+      fill: var(--color-muted);
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-val-label {
+      fill: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-col-hit {
+      fill: transparent;
+      cursor: pointer;
+    }
+
+    .chart-col-hit:hover,
+    .chart-col-group.active .chart-col-hit {
+      fill: var(--color-hover);
+    }
+
+    .bar-lidar-fp { fill: var(--color-accent); }
+    .bar-lidar-qa { fill: var(--point-hi); }
+    .bar-lane-fp { fill: var(--point-mid); }
+    .bar-lane-qa { fill: var(--point-lo); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+
+    th, td {
+      text-align: start;
+      padding: var(--sp-3) var(--sp-4);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+
+    th {
+      font-size: var(--text-xs);
+      font-weight: 400;
+      color: var(--color-muted);
+      background-color: var(--color-paper-3);
+    }
+
+    tbody tr:hover td { background-color: var(--color-hover); }
+
+    th.num, td.num { text-align: end; font-variant-numeric: tabular-nums; }
+    th.center, td.center { text-align: center; }
+
+    .empty-state {
+      padding: var(--sp-8) var(--sp-4);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-3);
+    }
+
+    /* Dialogs (Flat Hairline Frame, No Glow or Shadow) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background-color: var(--color-scrim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-4);
+    }
+
+    .modal-dialog {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--color-paper-2);
+      border: var(--rule-hair) solid var(--color-rule-2);
+      border-radius: var(--radius-card);
+      padding: var(--sp-6);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-3);
+    }
+
+    .settings-group {
+      padding-top: var(--sp-4);
+      border-top: var(--rule-hair) solid var(--color-rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+
+    /* Toast */
+    .toast-host {
+      position: fixed;
+      bottom: var(--sp-4);
+      right: var(--sp-4);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: var(--sp-2) var(--sp-4);
+      border-radius: var(--radius-card);
+      background-color: var(--color-paper-2);
+      border: var(--rule-hair) solid var(--color-rule-2);
+      color: var(--color-ink);
+      font-size: var(--text-sm);
+      font-weight: 400;
+    }
+    .toast-success { border-color: var(--color-accent); }
+    .toast-error { border-color: var(--color-danger); color: var(--color-danger); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinning { animation: spin 0.7s linear infinite; }
+
+    @media (max-width: 900px) {
+      .auth-main { grid-template-columns: 1fr; gap: var(--sp-6); margin: var(--sp-6) auto; }
+      .analytics-grid { grid-template-columns: 1fr; }
+      .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric-cell:nth-child(2) { border-right: 0; padding-right: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .auth-shell, .dash-main { padding: var(--sp-4); }
+      .dash-header-inner { padding: var(--sp-3) var(--sp-4); }
+      .hide-sm { display: none !important; }
+      .custom-bar, .form-grid-2, .queue-spec { grid-template-columns: 1fr; }
+      .auth-panel, .panel { padding: var(--sp-4); }
+      .panel-header { padding: var(--sp-3) var(--sp-4); }
+      th, td { padding: var(--sp-2) var(--sp-3); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
 </head>
 <body>
-<form id="login">
-  <div class="card">
-    <span class="brand">METI</span>
-    <h1>Production Dashboard</h1>
-    <p class="muted">Sign in to view your submitted tasks.</p>
-    <label for="pw">National ID (password)</label>
-    <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required>
-    <button class="pri" id="go">Sign in</button>
-    <div id="err" role="alert"></div>
-  </div>
-</form>
-<section id="dash" hidden>
-  <nav>
-    <div><span class="brand">METI</span><h1>Production Dashboard</h1></div>
-    <span id="who"></span><button id="ref" type="button">Refresh</button><button id="out" type="button">Sign out</button>
-  </nav>
-  <main>
-    <div class="card">
-      <div class="bar" id="presets" role="group" aria-label="Period"></div>
-      <div class="bar" style="margin-top:10px">
-        <label>From <input type="date" id="from"></label>
-        <label>To <input type="date" id="to"></label>
+
+  <div id="toast-container" class="toast-host" aria-live="polite"></div>
+
+  <!-- ==================== VIEW 1: OPERATOR SIGN-IN ==================== -->
+  <section id="login-view" class="auth-shell">
+    <header class="auth-topbar">
+      <div class="row">
+        <svg class="meti-logo" viewBox="0 0 42 32" fill="none" aria-label="METI logo" role="img">
+          <defs>
+            <linearGradient id="meti-grad-login" x1="0" y1="0" x2="42" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" style="stop-color: var(--brand-blue-hi);" />
+              <stop offset="100%" style="stop-color: var(--brand-blue-lo);" />
+            </linearGradient>
+          </defs>
+          <polygon class="meti-wing-top" points="11,3 23,3 39,23 27,23" fill="url(#meti-grad-login)" />
+          <polygon class="meti-wing-bottom" points="3,15 15,15 26,29 14,29" fill="url(#meti-grad-login)" />
+        </svg>
+        <div>
+          <p class="brand-title">METI-Production Dashboard</p>
+          <p class="secondary">LIDAR and Lane Line Submissions</p>
+        </div>
       </div>
-      <div class="muted" id="info" aria-live="polite" style="margin-top:8px"></div>
+
+      <div class="row">
+        <span id="login-mode-badge" class="badge">
+          <span id="login-mode-dot" class="live-dot live-dot-warn"></span>
+          <span id="login-mode-label">Demo Mode</span>
+        </span>
+        <button id="login-theme-btn" type="button" class="icon-btn" aria-label="Switch color theme" title="Switch color theme">
+          <svg id="login-theme-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="auth-main">
+      <div class="auth-brief">
+        <div class="stack-sm">
+          <h1>Task submissions, measured by shift.</h1>
+          <p class="auth-lead">Sign in with your 14-digit National ID to inspect submitted tasks, 100f and 200f LIDAR frame queues, and live daily target achievement.</p>
+        </div>
+
+        <div class="queue-spec" aria-label="Mapped queues">
+          <div class="queue-spec-cell">
+            <span class="row"><span class="swatch swatch-lidar-fp"></span><span class="queue-spec-name">LIDAR FP</span></span>
+            <span class="secondary tabular">SellIvandar2D (100f / 200f)</span>
+          </div>
+          <div class="queue-spec-cell">
+            <span class="row"><span class="swatch swatch-lidar-qa"></span><span class="queue-spec-name">LIDAR QA</span></span>
+            <span class="secondary tabular">SellIvandarQA (100f / 200f)</span>
+          </div>
+          <div class="queue-spec-cell">
+            <span class="row"><span class="swatch swatch-lane-fp"></span><span class="queue-spec-name">Lane Line FP</span></span>
+            <span class="secondary tabular">SellMapping</span>
+          </div>
+          <div class="queue-spec-cell">
+            <span class="row"><span class="swatch swatch-lane-qa"></span><span class="queue-spec-name">Lane Line QA</span></span>
+            <span class="secondary tabular">SellMappingQA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel ticks auth-panel stack">
+        <div class="stack-xs">
+          <div class="row-between">
+            <h2>Operator sign in</h2>
+            <span id="warmup-pill" class="badge">
+              <span id="warmup-dot" class="live-dot live-dot-on"></span>
+              <span id="warmup-pill-text">Ready</span>
+            </span>
+          </div>
+          <p class="secondary">Credentials are sent via POST and cleared when you sign out.</p>
+        </div>
+
+        <form id="login-form" class="stack" novalidate>
+          <div>
+            <div class="row-between">
+              <label for="nid-input">National ID</label>
+              <span id="nid-counter" class="secondary tabular">0 / 14</span>
+            </div>
+            <div class="input-wrap">
+              <input id="nid-input" class="lg tabular" type="password" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="14-digit National ID" />
+              <button id="toggle-nid-visibility" type="button" class="input-action" aria-label="Show or hide National ID">
+                <svg id="eye-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+              </button>
+            </div>
+            <div id="nid-segments" class="nid-progress" aria-hidden="true"></div>
+          </div>
+
+          <div id="login-error" class="alert-box alert-error hidden" role="alert">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="login-error-text"></span>
+          </div>
+
+          <button id="login-submit-btn" type="submit" class="primary lg">
+            <span id="login-btn-label">Sign in</span>
+          </button>
+        </form>
+
+        <!-- Preview Demo Accounts (Auto-hidden when APPS_SCRIPT_URL is configured; fictional IDs only) -->
+        <div id="demo-helper-box" class="stack-sm">
+          <div class="hairline"></div>
+          <div class="row-between">
+            <span class="secondary">Preview accounts</span>
+            <button id="open-setup-from-login" type="button" class="ghost">Connect sheet</button>
+          </div>
+          <div class="demo-list">
+            <button type="button" data-demo-id="29901010100001" class="demo-row demo-fill-btn">
+              <span>Karim Hassan <span class="secondary">(LIDAR + Lane Line)</span></span>
+              <span class="secondary tabular">29901010100001</span>
+            </button>
+            <button type="button" data-demo-id="30203100100003" class="demo-row demo-fill-btn">
+              <span>Sara Mostafa <span class="secondary">(Lane Line only)</span></span>
+              <span class="secondary tabular">30203100100003</span>
+            </button>
+            <button type="button" data-demo-id="29901010100099" class="demo-row demo-fill-btn">
+              <span>Demo Admin <span class="badge badge-success">Admin</span></span>
+              <span class="secondary tabular">29901010100099</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="auth-footer">
+      <span class="secondary">METI-Production Dashboard. Session cache clears automatically when you sign out or close the tab.</span>
+      <div class="queue-list tabular">
+        <span>SellIvandar2D</span>
+        <span>SellIvandarQA</span>
+        <span>SellMapping</span>
+        <span>SellMappingQA</span>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ==================== VIEW 2: OPERATOR DASHBOARD ==================== -->
+  <section id="dashboard-view" class="hidden">
+    <header class="dash-header">
+      <div class="dash-header-inner">
+        <div class="dash-identity">
+          <svg class="meti-logo" viewBox="0 0 42 32" fill="none" aria-label="METI-Production Dashboard" role="img">
+            <defs>
+              <linearGradient id="meti-grad-dash" x1="0" y1="0" x2="42" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" style="stop-color: var(--brand-blue-hi);" />
+                <stop offset="100%" style="stop-color: var(--brand-blue-lo);" />
+              </linearGradient>
+            </defs>
+            <polygon class="meti-wing-top" points="11,3 23,3 39,23 27,23" fill="url(#meti-grad-dash)" />
+            <polygon class="meti-wing-bottom" points="3,15 15,15 26,29 14,29" fill="url(#meti-grad-dash)" />
+          </svg>
+          <div class="dash-identity-text">
+            <div class="row">
+              <strong id="header-user-name" class="truncate">Operator Name</strong>
+              <span id="header-user-shift" class="badge hide-sm">Shift</span>
+              <span id="header-admin-badge" class="badge badge-success hidden">Admin</span>
+            </div>
+            <div class="row-lg secondary">
+              <span class="hide-sm">METI-Production Dashboard</span>
+              <span id="header-user-nid" class="tabular">••••••••••0001</span>
+              <span class="row">
+                <span id="header-sync-dot" class="live-dot live-dot-on"></span>
+                <span id="header-sync-text">Synced</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="open-admin-btn" type="button" class="primary hidden">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>Edit targets</span>
+          </button>
+          <button id="refresh-btn" type="button" title="Refresh live data from Google Sheet">
+            <svg id="refresh-icon" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span class="hide-sm">Refresh</span>
+          </button>
+          <button id="dash-theme-btn" type="button" class="icon-btn" aria-label="Switch color theme" title="Switch color theme">
+            <svg id="dash-theme-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+          </button>
+          <button id="logout-btn" type="button">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span class="hide-sm">Sign out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="dash-main">
+      <!-- Date Filter Strip -->
+      <section class="filter-strip" aria-label="Date range filter">
+        <div class="row-between">
+          <div class="preset-group" role="tablist" aria-label="Date presets">
+            <button type="button" role="tab" data-preset="today" class="preset-btn">Today</button>
+            <button type="button" role="tab" data-preset="yesterday" class="preset-btn">Yesterday</button>
+            <button type="button" role="tab" data-preset="7d" class="preset-btn">7 days</button>
+            <button type="button" role="tab" data-preset="14d" class="preset-btn">14 days</button>
+            <button type="button" role="tab" data-preset="30d" class="preset-btn">30 days</button>
+            <button type="button" role="tab" data-preset="all" class="preset-btn">All time</button>
+            <button type="button" role="tab" data-preset="custom" class="preset-btn">Custom</button>
+          </div>
+
+          <span id="active-range-text" class="secondary tabular">No range selected</span>
+        </div>
+
+        <div id="custom-date-bar" class="custom-bar hidden">
+          <div>
+            <label for="custom-start">From date</label>
+            <input id="custom-start" type="date" class="tabular" />
+          </div>
+          <div>
+            <label for="custom-end">To date</label>
+            <input id="custom-end" type="date" class="tabular" />
+          </div>
+          <button id="apply-custom-btn" type="button" class="primary">Apply range</button>
+        </div>
+      </section>
+
+      <!-- Error State -->
+      <div id="dash-error-banner" class="alert-box alert-error row-between hidden" role="alert">
+        <div class="row">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span id="dash-error-msg">Could not load task records.</span>
+        </div>
+        <button id="retry-fetch-btn" type="button">Retry</button>
+      </div>
+
+      <!-- Region 1: Smart Daily Target Ledger & Statement Totals -->
+      <section class="panel ticks" aria-label="Daily target status and totals">
+        <div class="row-between">
+          <div class="stack-xs">
+            <div class="row">
+              <h2 id="target-banner-title">Daily target status</h2>
+              <span id="target-verdict-badge" class="badge badge-accent">TARGETED</span>
+            </div>
+            <p id="target-verdict-sub" class="secondary">Evaluated against your active queues.</p>
+          </div>
+          <div id="active-target-rules" class="row tabular"></div>
+        </div>
+
+        <div id="smart-target-grid" class="target-ledger-grid"></div>
+
+        <div class="metric-strip">
+          <div class="metric-cell">
+            <span class="secondary">Total submitted</span>
+            <span id="kpi-total" class="metric-val">0</span>
+            <span id="kpi-active-days" class="secondary tabular">0 active days</span>
+          </div>
+          <div class="metric-cell">
+            <span class="secondary">LIDAR (FP + QA)</span>
+            <span id="kpi-lidar-total" class="metric-val">0</span>
+            <span id="kpi-lidar-split" class="split-pair"><span>0 FP</span><span>0 QA</span></span>
+          </div>
+          <div class="metric-cell">
+            <span class="secondary">Lane Line (FP + QA)</span>
+            <span id="kpi-laneline-total" class="metric-val">0</span>
+            <span id="kpi-laneline-split" class="split-pair"><span>0 FP</span><span>0 QA</span></span>
+          </div>
+          <div class="metric-cell">
+            <span class="secondary">Daily pace</span>
+            <span id="kpi-daily-avg" class="metric-val">0/d</span>
+            <span id="kpi-avg-min" class="secondary tabular">0.0 min / task</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Region 2: Vantage SVG Volume Chart + Pipeline Breakdown -->
+      <div class="analytics-grid">
+        <section class="panel ticks stack-sm">
+          <div class="row-between">
+            <div>
+              <h2>Daily submission volume</h2>
+              <p class="secondary">Hover or select a shift day for pipeline counts</p>
+            </div>
+            <div id="chart-legend" class="chart-legend"></div>
+          </div>
+
+          <div id="chart-readout" class="chart-readout" aria-live="polite">
+            <span class="secondary">Select a shift day bar</span>
+          </div>
+
+          <div id="chart-svg-wrap" class="chart-svg-wrap"></div>
+        </section>
+
+        <section class="panel-flush">
+          <div class="panel-header">
+            <div>
+              <h2>Pipeline breakdown</h2>
+              <p class="secondary">Tool mapping and share</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pipeline</th>
+                  <th>Detail</th>
+                  <th class="num">Tasks</th>
+                  <th class="num">Share</th>
+                </tr>
+              </thead>
+              <tbody id="pipeline-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Region 3: Dense Daily Log Table -->
+      <section class="panel-flush">
+        <div class="panel-header">
+          <div>
+            <h2>Daily log</h2>
+            <p class="secondary">Shift-day submissions, 100f and 200f LIDAR split, and target verdict</p>
+          </div>
+          <div class="row">
+            <div>
+              <label for="table-category-filter" class="hidden">Filter pipeline</label>
+              <select id="table-category-filter" aria-label="Filter pipeline">
+                <option value="all">All pipelines</option>
+                <option value="lidar">LIDAR only</option>
+                <option value="laneline">Lane Line only</option>
+              </select>
+            </div>
+            <button id="export-csv-btn" type="button">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Shift day</th>
+                <th class="num col-lidar">L-FP 100f</th>
+                <th class="num col-lidar">L-FP 200f</th>
+                <th class="num col-lidar">L-QA 100f</th>
+                <th class="num col-lidar">L-QA 200f</th>
+                <th class="num col-laneline">LL FP</th>
+                <th class="num col-laneline">LL QA</th>
+                <th class="num">Total</th>
+                <th class="num">Avg min</th>
+                <th class="center">Target</th>
+              </tr>
+            </thead>
+            <tbody id="daily-table-body"></tbody>
+          </table>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <p><strong>No submitted tasks in this date range</strong></p>
+          <p class="secondary">Expand the date range to inspect earlier shift days.</p>
+          <div class="row">
+            <button id="empty-switch-30d" type="button">Show 30 days</button>
+            <button id="empty-switch-all" type="button" class="primary">Show all time</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ==================== ADMIN DIALOG ==================== -->
+  <div id="admin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-dialog ticks stack">
+      <div class="row-between">
+        <div>
+          <h2 id="admin-modal-title">Edit live daily targets</h2>
+          <p id="admin-last-updated" class="secondary">Protected by server-side Admin Passcode. Changes apply immediately to all operators.</p>
+        </div>
+        <button id="close-admin-modal" type="button" class="icon-btn ghost" aria-label="Close dialog">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="admin-targets-form" class="stack">
+        <div class="settings-group">
+          <h3>LIDAR 100 Frames</h3>
+          <div class="form-grid-2">
+            <div>
+              <label for="adm-fp100">FP daily target (SellIvandar2D)</label>
+              <input id="adm-fp100" type="number" min="0" max="1000" step="0.5" required class="tabular" />
+            </div>
+            <div>
+              <label for="adm-qa100">QA daily target (SellIvandarQA)</label>
+              <input id="adm-qa100" type="number" min="0" max="1000" step="0.5" required class="tabular" />
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3>LIDAR 200 Frames</h3>
+          <div class="form-grid-2">
+            <div>
+              <label for="adm-fp200">FP daily target (SellIvandar2D)</label>
+              <input id="adm-fp200" type="number" min="0" max="1000" step="0.5" required class="tabular" />
+            </div>
+            <div>
+              <label for="adm-qa200">QA daily target (SellIvandarQA)</label>
+              <input id="adm-qa200" type="number" min="0" max="1000" step="0.5" required class="tabular" />
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3>Lane Line</h3>
+          <div class="form-grid-2">
+            <div>
+              <label for="adm-llfp">FP daily target (SellMapping)</label>
+              <input id="adm-llfp" type="number" min="0" max="1000" step="1" required class="tabular" />
+            </div>
+            <div>
+              <label for="adm-llqa">QA daily target (SellMappingQA)</label>
+              <input id="adm-llqa" type="number" min="0" max="1000" step="1" required class="tabular" />
+            </div>
+          </div>
+        </div>
+
+        <div id="admin-passcode-group" class="settings-group">
+          <div>
+            <label for="adm-passcode">Admin passcode (required for live changes)</label>
+            <input id="adm-passcode" type="password" autocomplete="off" placeholder="Enter your Apps Script Admin Passcode" class="tabular" />
+          </div>
+        </div>
+
+        <div id="admin-save-status" class="alert-box alert-success hidden" role="status"></div>
+
+        <div class="settings-group">
+          <div class="row-between">
+            <button id="admin-rebuild-cache-btn" type="button">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <span>Rebuild server cache</span>
+            </button>
+            <div class="row">
+              <button id="admin-cancel-btn" type="button">Close</button>
+              <button id="admin-save-btn" type="submit" class="primary">Save targets</button>
+            </div>
+          </div>
+        </div>
+      </form>
     </div>
-    <div id="msg" role="alert"></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="two">
-      <div class="card wide"><h2>Daily output</h2><div class="chart" id="chart"></div><div class="legend" id="legend"></div></div>
-      <div class="card"><h2>Task mix</h2><div id="mix"></div></div>
+  </div>
+
+  <!-- ==================== DEV-ONLY API SETUP DIALOG (Hidden in Production when APPS_SCRIPT_URL is pinned) ==================== -->
+  <div id="setup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
+    <div class="modal-dialog ticks stack">
+      <div class="row-between">
+        <div>
+          <h2 id="setup-modal-title">Connect Google Sheet API</h2>
+          <p class="secondary">Only official https://script.google.com/macros/s/.../exec URLs are allowed.</p>
+        </div>
+        <button id="close-setup-modal" type="button" class="icon-btn ghost" aria-label="Close dialog">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="stack-xs">
+        <label for="api-url-input">Apps Script Web App URL</label>
+        <input id="api-url-input" type="url" class="tabular" placeholder="https://script.google.com/macros/s/.../exec" />
+        <p class="secondary">For production on GitHub Pages, set APPS_SCRIPT_URL inside index.html to lock this endpoint.</p>
+      </div>
+
+      <div class="row-between">
+        <button id="reset-demo-btn" type="button">Use demo mode</button>
+        <button id="save-api-url-btn" type="button" class="primary">Save connection</button>
+      </div>
     </div>
-    <div class="card"><h2>Daily breakdown</h2><div class="scroll"><table>
-      <thead><tr><th>Shift day</th><th>LiDAR FP</th><th>LiDAR QA</th><th>Lane Line FP</th><th>Lane Line QA</th><th>Total</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table></div></div>
-  </main>
-</section>
-<script>
-// Paste your Apps Script web app URL (ends with /exec)
-const API_URL = 'https://script.google.com/macros/s/AKfycbwJco4GlXxD6Od9M7gvgSYGDD6zaCHaxSKKLFi8PVgv9TxeIkCAtRf_A6b2v_DMGVUu/exec';
+  </div>
 
-const $ = id => document.getElementById(id);
-const LABELS = ['LiDAR FP', 'LiDAR QA', 'Lane Line FP', 'Lane Line QA'];
-const PRESETS = { Yesterday: 1, 'Last 7 days': 7, 'Last 14 days': 14, 'Last 30 days': 30, 'All time': 0 };
-let id = '', data = null, preset = 'Yesterday', updated = '';
+  <script>
+    /**
+     * =====================================================================
+     * PRODUCTION CONFIG: GITHUB PAGES
+     * Paste your deployed Google Apps Script Web App URL (.../exec) below.
+     * Once set, the endpoint is locked and hidden from all users.
+     * =====================================================================
+     */
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2SwEzARbant25bBNBrwvsbS2vIIVTz7o-k8CfSMnJZNeKOMBKCDif2tkIocaHW7g_/exec";
 
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
-const back = n => new Date(Date.parse(today()) - n * 864e5).toISOString().slice(0, 10);
+    const DEFAULT_TARGETS = {
+      lidar_fp_100: 2,
+      lidar_qa_100: 4,
+      lidar_fp_200: 1,
+      lidar_qa_200: 2,
+      laneline_fp: 10,
+      laneline_qa: 30,
+    };
 
-function range() {
-  if (preset === 'Custom') return [$('from').value || '0000', $('to').value || '9999'];
-  const n = PRESETS[preset];
-  return n ? [back(n), back(1)] : ['0000', '9999'];
-}
+    const SESSION_CACHE_KEY = "meti_session_payload_v5";
+    const TARGET_POLL_MS = 60000;
 
-function render() {
-  const [a, b] = range(), all = Object.keys(data.days).sort();
-  const days = all.filter(d => d >= a && d <= b);
-  const add = arr => arr.reduce((x, y) => x + y, 0);
-  const sum = d => add(data.days[d]);
-  const tot = LABELS.map((_, i) => add(days.map(d => data.days[d][i])));
-  const total = add(tot), max = Math.max(1, ...days.map(sum));
-  const k = i => `style="--k:var(--c${i})"`;
-  const card = (label, v, color) => `<div class="card" style="--k:${color}"><span class="muted">${label}</span><b>${v.toLocaleString()}</b></div>`;
-  const none = 'No submitted tasks in this period.';
+    const state = {
+      apiUrl: "",
+      isUrlLocked: false,
+      nationalId: "",
+      isAdmin: false,
+      preset: "yesterday",
+      customStart: "",
+      customEnd: "",
+      categoryFilter: "all",
+      liveTargets: null,
+      targetsUpdatedAt: "",
+      userPayload: null,
+      currentView: null,
+      demoTargets: { ...DEFAULT_TARGETS },
+      selectedChartIdx: -1,
+      targetPollTimer: null,
+    };
 
-  $('who').textContent = data.name;
-  $('kpis').innerHTML = card('Total submitted', total, 'var(--pri)') +
-    tot.map((v, i) => card(LABELS[i], v, `var(--c${i})`)).join('');
-  $('chart').innerHTML = days.map(d => `<div class="col" title="${d}: ${LABELS.map((l, i) => l + ' ' + data.days[d][i]).join(', ')}">${sum(d)}` +
-    data.days[d].map((v, i) => `<i style="height:${v / max * 180}px;background:var(--c${i})"></i>`).join('') +
-    `<span>${d.slice(5)}</span></div>`).join('') || `<p class="muted">${none}</p>`;
-  $('legend').innerHTML = LABELS.map((l, i) => `<span ${k(i)}>${l}</span>`).join('');
-  $('mix').innerHTML = tot.map((v, i) => {
-    const p = total ? Math.round(v / total * 100) : 0;
-    return `<div class="mix" ${k(i)}><div><span>${LABELS[i]}</span><strong>${p}%</strong></div><div class="track"><i style="width:${p}%"></i></div></div>`;
-  }).join('');
-  $('rows').innerHTML = [...days].reverse().map(d =>
-    `<tr><td>${d}</td>${data.days[d].map(v => `<td>${v}</td>`).join('')}<td><strong>${sum(d)}</strong></td></tr>`
-  ).join('') || `<tr><td colspan="6">${none}</td></tr>`;
+    // ==================== SECURITY HELPERS ====================
+    function isAllowedAppsScriptUrl(raw) {
+      if (!raw) return false;
+      try {
+        const u = new URL(raw);
+        return (
+          u.protocol === "https:" &&
+          u.hostname === "script.google.com" &&
+          u.pathname.startsWith("/macros/s/") &&
+          u.pathname.endsWith("/exec")
+        );
+      } catch (_) {
+        return false;
+      }
+    }
 
-  const shown = preset === 'All time' ? 'All time' : a === b ? a : `${a === '0000' ? 'Start' : a} to ${b === '9999' ? 'latest' : b}`;
-  $('info').textContent = `${shown} · Latest day with your data: ${all.at(-1) || 'none'} · Updated ${updated}`;
-  [...$('presets').children].forEach(x => x.setAttribute('aria-pressed', x.textContent === preset));
-}
+    function escapeHtml(val) {
+      return String(val === null || val === undefined ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
-async function load() {
-  const asked = id;
-  $('go').disabled = $('ref').disabled = true;
-  $('go').textContent = 'Loading…';
-  $('err').textContent = $('msg').textContent = '';
-  try {
-    // A plain string body avoids a CORS preflight, which Apps Script cannot answer.
-    const r = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ id: asked }) })).json();
-    if (asked !== id) return;
-    if (r.error) throw new Error(r.error);
-    data = r;
-    updated = new Date().toLocaleTimeString();
-    sessionStorage.setItem('id', id);
-    $('login').hidden = true;
-    $('dash').hidden = false;
-    $('pw').value = '';
-    render();
-  } catch (e) {
-    const text = e instanceof TypeError || e instanceof SyntaxError ? 'Cannot reach the server. Try again.' : e.message;
-    $(data ? 'msg' : 'err').textContent = text;
-  } finally {
-    $('go').disabled = $('ref').disabled = false;
-    $('go').textContent = 'Sign in';
-  }
-}
+    function csvSafe(val) {
+      let s = String(val === null || val === undefined ? "" : val);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
 
-[...Object.keys(PRESETS)].forEach(name => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = name;
-  b.onclick = () => { preset = name; $('from').value = $('to').value = ''; render(); };
-  $('presets').append(b);
-});
-$('from').onchange = $('to').onchange = () => { preset = 'Custom'; render(); };
-$('login').onsubmit = e => {
-  e.preventDefault();
-  // Accept Arabic-Indic digits too
-  id = $('pw').value.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632);
-  load();
-};
-$('ref').onclick = load;
-$('out').onclick = () => { sessionStorage.removeItem('id'); location.reload(); };
+    // Purge any legacy v4 localStorage keys containing raw National IDs
+    try {
+      const toRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith("meti_v4_") || k.startsWith("meti_v3_") || k.startsWith("meti_v2_"))) {
+          toRemove.push(k);
+        }
+      }
+      toRemove.forEach((k) => localStorage.removeItem(k));
+    } catch (_) {}
 
-// Auto refresh: every 5 minutes and when the user returns to the tab
-const auto = () => { if (data && !document.hidden) load(); };
-setInterval(auto, 300000);
-document.addEventListener('visibilitychange', auto);
+    // Initialize API URL (pinned production URL wins & locks setup UI)
+    if (isAllowedAppsScriptUrl(APPS_SCRIPT_URL)) {
+      state.apiUrl = APPS_SCRIPT_URL;
+      state.isUrlLocked = true;
+    } else {
+      try {
+        const savedUrl = localStorage.getItem("meti_apps_script_url");
+        if (isAllowedAppsScriptUrl(savedUrl)) state.apiUrl = savedUrl;
+      } catch (_) {}
+    }
 
-id = sessionStorage.getItem('id') || '';
-if (id) load();
-</script>
+    try {
+      const savedTheme = localStorage.getItem("meti_theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+      const savedDemoTargets = localStorage.getItem("meti_demo_targets_v5");
+      if (savedDemoTargets) state.demoTargets = { ...DEFAULT_TARGETS, ...JSON.parse(savedDemoTargets) };
+    } catch (_) {}
+
+    // ==================== INLINE SVG ICONS ====================
+    const SVG_SUN = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+    const SVG_MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    const SVG_EYE = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    const SVG_EYE_OFF = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+
+    function syncThemeIcons() {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const markup = isLight ? SVG_MOON : SVG_SUN;
+      const lIcon = document.getElementById("login-theme-icon");
+      const dIcon = document.getElementById("dash-theme-icon");
+      if (lIcon) lIcon.innerHTML = markup;
+      if (dIcon) dIcon.innerHTML = markup;
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", cur);
+      try { localStorage.setItem("meti_theme", cur); } catch (_) {}
+      syncThemeIcons();
+    }
+
+    // ==================== PRE-WARM + LIVE TARGETS POLLING ====================
+    function prewarmServer() {
+      const pillTxt = document.getElementById("warmup-pill-text");
+      const pillDot = document.getElementById("warmup-dot");
+      if (!state.apiUrl) {
+        pillTxt.textContent = "Demo ready";
+        pillDot.className = "live-dot live-dot-on";
+        return;
+      }
+      pillTxt.textContent = "Warming cache...";
+      pillDot.className = "live-dot live-dot-warn";
+
+      const url = new URL(state.apiUrl);
+      url.searchParams.set("action", "ping");
+      url.searchParams.set("warm", "1");
+      url.searchParams.set("_t", String(Date.now()));
+      fetch(url.toString(), { method: "GET", cache: "no-store", redirect: "follow" })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.targets) {
+            state.liveTargets = { ...DEFAULT_TARGETS, ...d.targets };
+            state.targetsUpdatedAt = d.targetsUpdatedAt || "";
+            if (state.userPayload) {
+              state.userPayload.targets = state.liveTargets;
+              applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+            }
+          }
+          pillTxt.textContent = d && d.warm ? "Cache warm" : "Server ready";
+          pillDot.className = "live-dot live-dot-on";
+        })
+        .catch(() => {
+          pillTxt.textContent = "Ready";
+          pillDot.className = "live-dot live-dot-warn";
+        });
+    }
+
+    async function pollLiveTargets() {
+      if (!state.apiUrl || !state.nationalId || !state.userPayload) return;
+      try {
+        const url = new URL(state.apiUrl);
+        url.searchParams.set("action", "targets");
+        url.searchParams.set("_t", String(Date.now()));
+        const resp = await fetch(url.toString(), { method: "GET", cache: "no-store", redirect: "follow" });
+        if (!resp.ok) return;
+        const d = await resp.json();
+        if (!d || !d.ok || !d.targets) return;
+
+        const nextTargets = { ...DEFAULT_TARGETS, ...d.targets };
+        const nextUpdatedAt = d.targetsUpdatedAt || "";
+        const changed =
+          (nextUpdatedAt && nextUpdatedAt !== state.targetsUpdatedAt) ||
+          JSON.stringify(nextTargets) !== JSON.stringify(state.liveTargets || {});
+
+        if (changed) {
+          state.liveTargets = nextTargets;
+          state.targetsUpdatedAt = nextUpdatedAt;
+          state.userPayload.targets = nextTargets;
+          writeSessionCache(state.userPayload);
+          applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+          showToast("Daily targets updated by Admin.", "success");
+        }
+      } catch (_) {}
+    }
+
+    function startTargetPolling() {
+      stopTargetPolling();
+      if (!state.apiUrl) return;
+      state.targetPollTimer = setInterval(pollLiveTargets, TARGET_POLL_MS);
+    }
+
+    function stopTargetPolling() {
+      if (state.targetPollTimer) {
+        clearInterval(state.targetPollTimer);
+        state.targetPollTimer = null;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.nationalId) {
+        pollLiveTargets();
+      }
+    });
+
+    // ==================== DEMO DATA ENGINE (Fictional Accounts Only, Includes Today) ====================
+    function buildDemoDataset() {
+      const today = getCairoTodayStr();
+      const users = {
+        "29901010100001": { name: "Karim Hassan El-Sayed", shift: "Morning Shift", mode: "both", seed: 17, isAdmin: false },
+        "30203100100003": { name: "Sara Mostafa Ibrahim", shift: "Night Shift", mode: "laneline", seed: 31, isAdmin: false },
+        "29901010100099": { name: "Demo Admin", shift: "Operations", mode: "lidar", seed: 29, isAdmin: true },
+      };
+      const records = {};
+      Object.keys(users).forEach((nid) => {
+        const u = users[nid];
+        const daily = [];
+        for (let offset = 35; offset >= 0; offset--) {
+          const dateStr = shiftDateStr(today, -offset);
+          if (offset > 0 && new Date(dateStr + "T00:00:00Z").getUTCDay() === 5) continue;
+          const h = (offset * 13 + u.seed * 7) % 100;
+
+          let lf100 = 0, lf200 = 0, lq100 = 0, lq200 = 0, mf = 0, mq = 0;
+          if (u.mode === "both" || u.mode === "lidar") {
+            lf100 = offset === 0 ? 1 : (h % 3);
+            lf200 = offset === 0 ? 1 : ((h % 3 === 0) ? 1 : 0);
+            lq100 = offset === 0 ? 2 : (h % 4);
+            lq200 = offset === 0 ? 1 : ((h % 4 === 0) ? 2 : (h % 2));
+          }
+          if (u.mode === "both") {
+            mf = offset === 0 ? 4 : (h % 6) + 2;
+            mq = offset === 0 ? 8 : (h % 10) + 4;
+          } else if (u.mode === "laneline") {
+            mf = offset === 0 ? 6 : (h % 9) + 4;
+            mq = offset === 0 ? 16 : (h % 22) + 14;
+          }
+
+          const lf = lf100 + lf200;
+          const lq = lq100 + lq200;
+          const total = lf + lq + mf + mq;
+          const avgMin = Number((5.8 + ((h % 40) / 10)).toFixed(1));
+          daily.push({
+            date: dateStr,
+            lidar_fp_100: lf100, lidar_fp_200: lf200,
+            lidar_qa_100: lq100, lidar_qa_200: lq200,
+            lidar_fp: lf, lidar_qa: lq,
+            laneline_fp: mf, laneline_qa: mq,
+            total, totalMinutes: Number((total * avgMin).toFixed(1)), avgMinutes: avgMin,
+          });
+        }
+        records[nid] = {
+          ok: true,
+          isAdmin: u.isAdmin,
+          partial: false,
+          user: { name: u.name, nationalIdMasked: maskId(nid), shift: u.shift },
+          meta: {
+            availableMinDate: daily[0].date,
+            availableMaxDate: daily[daily.length - 1].date,
+            totalTabs: daily.length,
+            syncedAt: new Date().toISOString(),
+          },
+          daily,
+        };
+      });
+      return records;
+    }
+
+    const DEMO_DB = buildDemoDataset();
+
+    // ==================== DATE & TARGET EVALUATION ====================
+    function getCairoTodayStr() {
+      try {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit",
+        }).formatToParts(new Date());
+        const m = {};
+        parts.forEach((p) => { m[p.type] = p.value; });
+        return `${m.year}-${m.month}-${m.day}`;
+      } catch (_) {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function shiftDateStr(yyyyMmDd, deltaDays) {
+      const [y, m, d] = yyyyMmDd.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d + deltaDays)).toISOString().slice(0, 10);
+    }
+
+    function maskId(id) {
+      return id.length <= 4 ? id : "••••••••••" + id.slice(-4);
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString("en-US");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = `toast ${type === "success" ? "toast-success" : type === "error" ? "toast-error" : ""}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    function evaluateDayTarget(day, targets) {
+      const t = { ...DEFAULT_TARGETS, ...(targets || {}) };
+      if (!day.total) return { applicable: false, targeted: false, pct: 0, label: "No data" };
+
+      let score = 0;
+      let anyTarget = false;
+      if (t.lidar_fp_100 > 0) { anyTarget = true; score += (day.lidar_fp_100 || 0) / t.lidar_fp_100; }
+      if (t.lidar_qa_100 > 0) { anyTarget = true; score += (day.lidar_qa_100 || 0) / t.lidar_qa_100; }
+      if (t.lidar_fp_200 > 0) { anyTarget = true; score += (day.lidar_fp_200 || 0) / t.lidar_fp_200; }
+      if (t.lidar_qa_200 > 0) { anyTarget = true; score += (day.lidar_qa_200 || 0) / t.lidar_qa_200; }
+      if (t.laneline_fp > 0)  { anyTarget = true; score += (day.laneline_fp || 0) / t.laneline_fp; }
+      if (t.laneline_qa > 0)  { anyTarget = true; score += (day.laneline_qa || 0) / t.laneline_qa; }
+
+      if (!anyTarget) return { applicable: false, targeted: false, pct: 0, label: "N/A" };
+      const pct = Math.round(score * 100);
+      const targeted = score >= 0.999;
+      return { applicable: true, targeted, pct, label: targeted ? "TARGETED" : `${pct}%` };
+    }
+
+    // ==================== SESSION CACHE & POST API ====================
+    function clearSessionCache() {
+      try { sessionStorage.removeItem(SESSION_CACHE_KEY); } catch (_) {}
+    }
+
+    function writeSessionCache(payload) {
+      try {
+        sessionStorage.setItem(SESSION_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), payload }));
+      } catch (_) {}
+    }
+
+    async function postApi(bodyObj) {
+      const resp = await fetch(state.apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(bodyObj),
+        cache: "no-store",
+        redirect: "follow",
+      });
+      if (!resp.ok) throw new Error(`Server returned HTTP ${resp.status}. Verify your Apps Script deployment.`);
+      return resp.json();
+    }
+
+    async function fetchFromServer(nationalId, action = "login") {
+      if (!state.apiUrl) {
+        const demo = DEMO_DB[nationalId];
+        if (!demo) {
+          return {
+            ok: false,
+            error: "USER_NOT_FOUND",
+            message: "National ID not found in Demo Mode. Select a preview account or connect your live sheet.",
+          };
+        }
+        return { ...demo, targets: { ...state.demoTargets } };
+      }
+
+      const data = await postApi({ action, nationalId });
+      if (data && data.ok) {
+        if (data.targets) state.liveTargets = { ...DEFAULT_TARGETS, ...data.targets };
+        if (data.targetsUpdatedAt) state.targetsUpdatedAt = data.targetsUpdatedAt;
+        writeSessionCache(data);
+      }
+      return data;
+    }
+
+    async function hydrateFullHistoryInBackground(nationalId) {
+      if (!state.apiUrl || state.nationalId !== nationalId) return;
+      document.getElementById("header-sync-text").textContent = "Loading full history...";
+      document.getElementById("header-sync-dot").className = "live-dot live-dot-warn";
+      try {
+        const full = await fetchFromServer(nationalId, "full");
+        if (full && full.ok && state.nationalId === nationalId) {
+          const prevCount = (state.userPayload && state.userPayload.daily) ? state.userPayload.daily.length : 0;
+          const nextCount = full.daily ? full.daily.length : 0;
+          if (nextCount > 0 || prevCount === 0) {
+            state.userPayload = full;
+            applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+          }
+        }
+      } catch (_) {
+        if (state.nationalId === nationalId) {
+          document.getElementById("header-sync-text").textContent = "Live synced (recent)";
+          document.getElementById("header-sync-dot").className = "live-dot live-dot-on";
+        }
+      }
+    }
+
+    // ==================== 0ms CLIENT FILTERING ====================
+    function computeFilteredView(payload, preset, customStart, customEnd) {
+      const todayStr = getCairoTodayStr();
+      const yesterdayStr = shiftDateStr(todayStr, -1);
+      const allDaily = payload.daily || [];
+      const targets = state.apiUrl
+        ? { ...DEFAULT_TARGETS, ...(payload.targets || {}), ...(state.liveTargets || {}) }
+        : { ...DEFAULT_TARGETS, ...(state.demoTargets || {}) };
+
+      let startDate = yesterdayStr;
+      let endDate = yesterdayStr;
+      if (preset === "today") { startDate = todayStr; endDate = todayStr; }
+      else if (preset === "7d") { startDate = shiftDateStr(todayStr, -7); endDate = todayStr; }
+      else if (preset === "14d") { startDate = shiftDateStr(todayStr, -14); endDate = todayStr; }
+      else if (preset === "30d") { startDate = shiftDateStr(todayStr, -30); endDate = todayStr; }
+      else if (preset === "all") {
+        startDate = payload.meta?.availableMinDate || (allDaily[0]?.date || yesterdayStr);
+        endDate = payload.meta?.availableMaxDate || (allDaily[allDaily.length - 1]?.date || todayStr);
+      } else if (preset === "custom") {
+        startDate = customStart;
+        endDate = customEnd;
+      }
+
+      const daily = allDaily
+        .filter((d) => d.date >= startDate && d.date <= endDate)
+        .map((d) => ({ ...d, targetEval: evaluateDayTarget(d, targets) }));
+
+      const totals = daily.reduce(
+        (acc, d) => {
+          acc.lidar_fp_100 += (d.lidar_fp_100 || 0);
+          acc.lidar_fp_200 += (d.lidar_fp_200 || 0);
+          acc.lidar_qa_100 += (d.lidar_qa_100 || 0);
+          acc.lidar_qa_200 += (d.lidar_qa_200 || 0);
+          acc.lidar_fp += d.lidar_fp;
+          acc.lidar_qa += d.lidar_qa;
+          acc.laneline_fp += d.laneline_fp;
+          acc.laneline_qa += d.laneline_qa;
+          acc.total += d.total;
+          acc.totalMin += (d.totalMinutes !== undefined ? d.totalMinutes : d.total * d.avgMinutes);
+          if (d.targetEval.applicable) {
+            acc.applicableDays++;
+            acc.pctSum += d.targetEval.pct;
+            if (d.targetEval.targeted) acc.targetedDays++;
+          }
+          return acc;
+        },
+        {
+          lidar_fp_100: 0, lidar_fp_200: 0, lidar_qa_100: 0, lidar_qa_200: 0,
+          lidar_fp: 0, lidar_qa: 0, laneline_fp: 0, laneline_qa: 0,
+          total: 0, totalMin: 0, applicableDays: 0, targetedDays: 0, pctSum: 0,
+        }
+      );
+
+      let hasLidar = (totals.lidar_fp + totals.lidar_qa) > 0;
+      let hasLane = (totals.laneline_fp + totals.laneline_qa) > 0;
+      if (!hasLidar && !hasLane && allDaily.length > 0) {
+        hasLidar = allDaily.some((d) => (d.lidar_fp + d.lidar_qa) > 0);
+        hasLane = allDaily.some((d) => (d.laneline_fp + d.laneline_qa) > 0);
+      }
+      if (!hasLidar && !hasLane) { hasLidar = true; hasLane = true; }
+
+      return {
+        user: payload.user,
+        isAdmin: Boolean(payload.isAdmin),
+        targets,
+        tracks: { hasLidar, hasLane },
+        range: { preset, startDate, endDate, activeDays: daily.length },
+        totals: {
+          ...totals,
+          lidar_total: totals.lidar_fp + totals.lidar_qa,
+          laneline_total: totals.laneline_fp + totals.laneline_qa,
+          avgMinutesPerTask: totals.total > 0 ? Number((totals.totalMin / totals.total).toFixed(1)) : 0,
+          avgTasksPerActiveDay: daily.length > 0 ? Number((totals.total / daily.length).toFixed(1)) : 0,
+          avgTargetPct: totals.applicableDays > 0 ? Math.round(totals.pctSum / totals.applicableDays) : 0,
+        },
+        daily,
+      };
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function updateModeIndicators() {
+      const isLive = Boolean(state.apiUrl);
+      document.getElementById("login-mode-dot").className = isLive ? "live-dot live-dot-on" : "live-dot live-dot-warn";
+      document.getElementById("login-mode-label").textContent = isLive ? "Live Sheet" : "Demo Mode";
+      document.getElementById("demo-helper-box").classList.toggle("hidden", isLive);
+      document.getElementById("admin-passcode-group").classList.toggle("hidden", !isLive);
+    }
+
+    function setPresetActiveUI(preset) {
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.setAttribute("aria-selected", btn.dataset.preset === preset ? "true" : "false");
+      });
+      document.getElementById("custom-date-bar").classList.toggle("hidden", preset !== "custom");
+    }
+
+    function applyFilterAndRender(preset, customStart = "", customEnd = "") {
+      if (!state.userPayload) return;
+      state.preset = preset;
+      state.customStart = customStart;
+      state.customEnd = customEnd;
+      setPresetActiveUI(preset);
+
+      const view = computeFilteredView(state.userPayload, preset, customStart, customEnd);
+      state.currentView = view;
+      state.isAdmin = view.isAdmin;
+
+      document.getElementById("header-user-name").textContent = view.user.name;
+      document.getElementById("header-user-shift").textContent = view.user.shift || "Operator";
+      document.getElementById("header-user-nid").textContent = view.user.nationalIdMasked;
+      document.getElementById("header-admin-badge").classList.toggle("hidden", !view.isAdmin);
+      document.getElementById("open-admin-btn").classList.toggle("hidden", !view.isAdmin);
+
+      document.getElementById("header-sync-dot").className = state.apiUrl ? "live-dot live-dot-on" : "live-dot live-dot-warn";
+      document.getElementById("header-sync-text").textContent = state.apiUrl ? "Live synced" : "Demo data";
+
+      document.getElementById("active-range-text").textContent =
+        view.range.startDate === view.range.endDate
+          ? (preset === "today" ? `${view.range.startDate} (Today)` : view.range.startDate)
+          : `${view.range.startDate} to ${view.range.endDate}`;
+
+      const startInput = document.getElementById("custom-start");
+      const endInput = document.getElementById("custom-end");
+      if (!startInput.value) startInput.value = view.range.startDate;
+      if (!endInput.value) endInput.value = view.range.endDate;
+
+      renderTargetSection(view);
+
+      const t = view.totals;
+      document.getElementById("kpi-total").textContent = fmtNum(t.total);
+      document.getElementById("kpi-active-days").textContent = `${view.range.activeDays} active ${view.range.activeDays === 1 ? "day" : "days"}`;
+      document.getElementById("kpi-lidar-total").textContent = fmtNum(t.lidar_total);
+      document.getElementById("kpi-lidar-split").innerHTML = `<span>${escapeHtml(fmtNum(t.lidar_fp))} FP</span><span>${escapeHtml(fmtNum(t.lidar_qa))} QA</span>`;
+      document.getElementById("kpi-laneline-total").textContent = fmtNum(t.laneline_total);
+      document.getElementById("kpi-laneline-split").innerHTML = `<span>${escapeHtml(fmtNum(t.laneline_fp))} FP</span><span>${escapeHtml(fmtNum(t.laneline_qa))} QA</span>`;
+      document.getElementById("kpi-daily-avg").textContent = `${t.avgTasksPerActiveDay}/d`;
+      document.getElementById("kpi-avg-min").textContent = `${t.avgMinutesPerTask} min / task`;
+
+      renderPipelineTable(view);
+      renderSvgVolumeChart(view);
+      renderDailyTable(view.daily);
+    }
+
+    function renderTargetSection(view) {
+      const t = view.totals;
+      const tg = view.targets;
+      const { hasLidar, hasLane } = view.tracks;
+      const activeDays = Math.max(1, view.range.activeDays);
+
+      const titleEl = document.getElementById("target-banner-title");
+      const badge = document.getElementById("target-verdict-badge");
+      const sub = document.getElementById("target-verdict-sub");
+      const rulesEl = document.getElementById("active-target-rules");
+      const gridEl = document.getElementById("smart-target-grid");
+
+      if (hasLidar && hasLane) titleEl.textContent = "Daily target status: LIDAR and Lane Line";
+      else if (hasLidar) titleEl.textContent = "Daily target status: LIDAR";
+      else titleEl.textContent = "Daily target status: Lane Line";
+
+      const rules = [];
+      if (hasLidar) rules.push(`100f FP ${tg.lidar_fp_100}`, `100f QA ${tg.lidar_qa_100}`, `200f FP ${tg.lidar_fp_200}`, `200f QA ${tg.lidar_qa_200}`);
+      if (hasLane) rules.push(`LL FP ${tg.laneline_fp}`, `LL QA ${tg.laneline_qa}`);
+      rulesEl.innerHTML = rules.map((r) => `<span class="badge">${escapeHtml(r)}</span>`).join("");
+
+      const items = [];
+      if (hasLidar) {
+        items.push(
+          { label: "LIDAR 100f FP", swatch: "swatch-lidar-fp", val: t.lidar_fp_100, target: tg.lidar_fp_100 },
+          { label: "LIDAR 100f QA", swatch: "swatch-lidar-qa", val: t.lidar_qa_100, target: tg.lidar_qa_100 },
+          { label: "LIDAR 200f FP", swatch: "swatch-lidar-fp", val: t.lidar_fp_200, target: tg.lidar_fp_200 },
+          { label: "LIDAR 200f QA", swatch: "swatch-lidar-qa", val: t.lidar_qa_200, target: tg.lidar_qa_200 }
+        );
+      }
+      if (hasLane) {
+        items.push(
+          { label: "Lane Line FP", swatch: "swatch-lane-fp", val: t.laneline_fp, target: tg.laneline_fp },
+          { label: "Lane Line QA", swatch: "swatch-lane-qa", val: t.laneline_qa, target: tg.laneline_qa }
+        );
+      }
+      gridEl.innerHTML = items.map((it) => {
+        const expected = it.target > 0 ? it.target * activeDays : 0;
+        const pct = expected > 0 ? Math.min(100, Math.round((it.val / expected) * 100)) : 0;
+        const met = expected > 0 && it.val >= expected;
+        return `
+          <div class="target-cell">
+            <div class="target-cell-head">
+              <span class="row"><span class="swatch ${it.swatch}"></span><span>${escapeHtml(it.label)}</span></span>
+              <span class="tabular">${escapeHtml(it.target)}/d</span>
+            </div>
+            <span class="target-cell-val">${escapeHtml(fmtNum(it.val))}</span>
+            <div class="target-track" aria-hidden="true">
+              <div class="target-fill ${met ? "met" : ""}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const isSingleDay = view.range.startDate === view.range.endDate;
+      if (t.applicableDays === 0) {
+        badge.textContent = "No submissions";
+        badge.className = "badge";
+        sub.textContent = "No submitted tasks recorded in this date range.";
+        return;
+      }
+
+      if (isSingleDay) {
+        const ev = view.daily[0]?.targetEval;
+        if (ev && ev.targeted) {
+          badge.textContent = `TARGETED (${ev.pct}%)`;
+          badge.className = "badge badge-accent";
+          sub.textContent = `Daily target achieved on ${view.range.startDate}.`;
+        } else {
+          const pct = ev ? ev.pct : 0;
+          badge.textContent = `NOT TARGETED (${pct}%)`;
+          badge.className = "badge badge-error";
+          sub.textContent = `Reached ${pct}% of daily target on ${view.range.startDate}.`;
+        }
+      } else {
+        badge.textContent = `${t.targetedDays} / ${t.applicableDays} days targeted`;
+        badge.className = (t.targetedDays === t.applicableDays || t.avgTargetPct >= 100) ? "badge badge-accent" : "badge badge-warning";
+        sub.textContent = `Average daily achievement: ${t.avgTargetPct}% across ${t.applicableDays} active shift days.`;
+      }
+    }
+
+    function renderPipelineTable(view) {
+      const t = view.totals;
+      const denom = t.total > 0 ? t.total : 1;
+      const rows = [
+        { name: "LIDAR FP", tool: "SellIvandar2D", swatch: "swatch-lidar-fp", detail: `100f: ${fmtNum(t.lidar_fp_100)} / 200f: ${fmtNum(t.lidar_fp_200)}`, val: t.lidar_fp },
+        { name: "LIDAR QA", tool: "SellIvandarQA", swatch: "swatch-lidar-qa", detail: `100f: ${fmtNum(t.lidar_qa_100)} / 200f: ${fmtNum(t.lidar_qa_200)}`, val: t.lidar_qa },
+        { name: "Lane Line FP", tool: "SellMapping", swatch: "swatch-lane-fp", detail: `Target ${view.targets.laneline_fp}/d`, val: t.laneline_fp },
+        { name: "Lane Line QA", tool: "SellMappingQA", swatch: "swatch-lane-qa", detail: `Target ${view.targets.laneline_qa}/d`, val: t.laneline_qa },
+      ];
+      document.getElementById("pipeline-table-body").innerHTML = rows.map((r) => {
+        const pct = t.total > 0 ? Math.round((r.val / denom) * 100) : 0;
+        return `
+          <tr>
+            <td>
+              <div class="row"><span class="swatch ${r.swatch}"></span><strong>${escapeHtml(r.name)}</strong></div>
+              <div class="secondary tabular">${escapeHtml(r.tool)}</div>
+            </td>
+            <td class="secondary tabular">${escapeHtml(r.detail)}</td>
+            <td class="num"><strong>${escapeHtml(fmtNum(r.val))}</strong></td>
+            <td class="num secondary">${pct}%</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // ==================== VANTAGE NATIVE SVG STACKED BAR CHART ====================
+    function renderSvgVolumeChart(view) {
+      const wrap = document.getElementById("chart-svg-wrap");
+      const legendEl = document.getElementById("chart-legend");
+      const readoutEl = document.getElementById("chart-readout");
+      const { hasLidar, hasLane } = view.tracks;
+
+      const seriesDefs = [];
+      if (hasLidar) {
+        seriesDefs.push(
+          { key: "lidar_fp", label: "LIDAR FP", cls: "bar-lidar-fp", swatch: "swatch-lidar-fp" },
+          { key: "lidar_qa", label: "LIDAR QA", cls: "bar-lidar-qa", swatch: "swatch-lidar-qa" }
+        );
+      }
+      if (hasLane) {
+        seriesDefs.push(
+          { key: "laneline_fp", label: "Lane Line FP", cls: "bar-lane-fp", swatch: "swatch-lane-fp" },
+          { key: "laneline_qa", label: "Lane Line QA", cls: "bar-lane-qa", swatch: "swatch-lane-qa" }
+        );
+      }
+
+      legendEl.innerHTML = seriesDefs
+        .map((s) => `<span class="row"><span class="swatch ${s.swatch}"></span><span>${escapeHtml(s.label)}</span></span>`)
+        .join("");
+
+      const daily = view.daily || [];
+      if (!daily.length) {
+        readoutEl.innerHTML = `<span class="secondary">No submissions in ${escapeHtml(view.range.startDate)}</span>`;
+        wrap.innerHTML = `<div class="empty-state"><p class="secondary">No chart data for this date range.</p></div>`;
+        return;
+      }
+
+      const rows = daily.length > 30 ? daily.slice(-30) : daily;
+      const W = 560;
+      const H = 228;
+      const padL = 34;
+      const padR = 12;
+      const padT = 22;
+      const padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const maxVal = Math.max(1, ...rows.map((d) => d.total));
+      const yStep = maxVal <= 4 ? 1 : maxVal <= 12 ? 3 : maxVal <= 20 ? 5 : Math.ceil(maxVal / 4 / 5) * 5;
+      const yMax = Math.ceil(maxVal / yStep) * yStep;
+
+      const svgParts = [`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Daily submission volume chart">`];
+
+      for (let v = 0; v <= yMax; v += yStep) {
+        const y = padT + plotH - (v / yMax) * plotH;
+        svgParts.push(`<line class="${v === 0 ? "chart-axis-line" : "chart-grid-line"}" x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" />`);
+        svgParts.push(`<text class="chart-tick" x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${v}</text>`);
+      }
+
+      const n = rows.length;
+      const slotW = plotW / n;
+      const barW = Math.min(22, Math.max(6, slotW - 4));
+      const showEvery = n > 16 ? Math.ceil(n / 8) : n > 10 ? 2 : 1;
+
+      rows.forEach((d, idx) => {
+        const slotX = padL + idx * slotW;
+        const barX = slotX + (slotW - barW) / 2;
+        let currentTop = padT + plotH;
+
+        svgParts.push(`<g class="chart-col-group" data-idx="${idx}" tabindex="0" role="button" aria-label="${escapeHtml(d.date)}: ${d.total} tasks">`);
+        svgParts.push(`<rect class="chart-col-hit" x="${slotX.toFixed(1)}" y="${padT}" width="${slotW.toFixed(1)}" height="${plotH}" />`);
+
+        const activeSegs = seriesDefs.filter((s) => (d[s.key] || 0) > 0);
+        activeSegs.forEach((s, segIdx) => {
+          const val = d[s.key] || 0;
+          const segH = Math.max(2, (val / yMax) * plotH);
+          currentTop -= segH;
+          const isTopSeg = segIdx === activeSegs.length - 1;
+          if (isTopSeg && segH >= 4) {
+            const x = barX;
+            const y = currentTop;
+            const w = barW;
+            const h = segH;
+            const r = 2;
+            const pathD = `M${(x).toFixed(1)},${(y + h).toFixed(1)} L${(x).toFixed(1)},${(y + r).toFixed(1)} Q${(x).toFixed(1)},${(y).toFixed(1)} ${(x + r).toFixed(1)},${(y).toFixed(1)} L${(x + w - r).toFixed(1)},${(y).toFixed(1)} Q${(x + w).toFixed(1)},${(y).toFixed(1)} ${(x + w).toFixed(1)},${(y + r).toFixed(1)} L${(x + w).toFixed(1)},${(y + h).toFixed(1)} Z`;
+            svgParts.push(`<path class="${s.cls}" d="${pathD}" />`);
+          } else {
+            svgParts.push(`<rect class="${s.cls}" x="${barX.toFixed(1)}" y="${currentTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${segH.toFixed(1)}" />`);
+          }
+        });
+
+        if (n <= 12 && d.total > 0) {
+          svgParts.push(`<text class="chart-val-label" x="${(barX + barW / 2).toFixed(1)}" y="${Math.max(12, currentTop - 6).toFixed(1)}" text-anchor="middle">${d.total}</text>`);
+        }
+
+        if (idx % showEvery === 0 || idx === n - 1) {
+          svgParts.push(`<text class="chart-tick" x="${(slotX + slotW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${escapeHtml(d.date.slice(5))}</text>`);
+        }
+        svgParts.push(`</g>`);
+      });
+
+      svgParts.push(`</svg>`);
+      wrap.innerHTML = svgParts.join("");
+
+      function updateReadout(idx) {
+        const d = rows[idx];
+        if (!d) return;
+        state.selectedChartIdx = idx;
+        wrap.querySelectorAll(".chart-col-group").forEach((g, i) => g.classList.toggle("active", i === idx));
+        const parts = seriesDefs.map((s) => `<span class="row"><span class="swatch ${s.swatch}"></span><span>${escapeHtml(s.label)} <strong>${fmtNum(d[s.key] || 0)}</strong></span></span>`);
+        readoutEl.innerHTML = `
+          <span class="row-lg"><strong>${escapeHtml(d.date)}</strong><span>Total <strong>${fmtNum(d.total)}</strong></span></span>
+          <span class="row">${parts.join("")}</span>
+        `;
+      }
+
+      wrap.querySelectorAll(".chart-col-group").forEach((g) => {
+        const idx = Number(g.dataset.idx);
+        g.addEventListener("mouseenter", () => updateReadout(idx));
+        g.addEventListener("focus", () => updateReadout(idx));
+        g.addEventListener("click", () => updateReadout(idx));
+      });
+
+      updateReadout(rows.length - 1);
+    }
+
+    function renderDailyTable(daily) {
+      const tbody = document.getElementById("daily-table-body");
+      const empty = document.getElementById("empty-state");
+      const filter = state.categoryFilter;
+
+      document.querySelectorAll(".col-lidar").forEach((el) => el.classList.toggle("hidden", filter === "laneline"));
+      document.querySelectorAll(".col-laneline").forEach((el) => el.classList.toggle("hidden", filter === "lidar"));
+
+      if (!daily || daily.length === 0) {
+        tbody.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      tbody.innerHTML = daily.slice().reverse().map((d) => {
+        const rowTotal = filter === "lidar" ? d.lidar_fp + d.lidar_qa : filter === "laneline" ? d.laneline_fp + d.laneline_qa : d.total;
+        const ev = d.targetEval;
+        const badgeCls = !ev.applicable ? "badge" : ev.targeted ? "badge badge-accent" : "badge badge-error";
+        return `
+          <tr>
+            <td class="tabular">${escapeHtml(d.date)}</td>
+            <td class="num col-lidar ${filter === "laneline" ? "hidden" : ""}">${escapeHtml(fmtNum(d.lidar_fp_100))}</td>
+            <td class="num col-lidar ${filter === "laneline" ? "hidden" : ""}">${escapeHtml(fmtNum(d.lidar_fp_200))}</td>
+            <td class="num col-lidar ${filter === "laneline" ? "hidden" : ""}">${escapeHtml(fmtNum(d.lidar_qa_100))}</td>
+            <td class="num col-lidar ${filter === "laneline" ? "hidden" : ""}">${escapeHtml(fmtNum(d.lidar_qa_200))}</td>
+            <td class="num col-laneline ${filter === "lidar" ? "hidden" : ""}">${escapeHtml(fmtNum(d.laneline_fp))}</td>
+            <td class="num col-laneline ${filter === "lidar" ? "hidden" : ""}">${escapeHtml(fmtNum(d.laneline_qa))}</td>
+            <td class="num"><strong>${escapeHtml(fmtNum(rowTotal))}</strong></td>
+            <td class="num secondary">${escapeHtml(d.avgMinutes)}m</td>
+            <td class="center"><span class="${badgeCls}">${escapeHtml(ev.label)}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function forceRefreshFromServer(silent = false) {
+      if (!state.nationalId) return;
+      const icon = document.getElementById("refresh-icon");
+      const refreshBtn = document.getElementById("refresh-btn");
+      const errBanner = document.getElementById("dash-error-banner");
+      errBanner.classList.add("hidden");
+      icon.classList.add("spinning");
+      refreshBtn.disabled = true;
+
+      try {
+        const res = await fetchFromServer(state.nationalId, "refresh");
+        if (!res.ok) throw new Error(res.message || "Could not refresh records.");
+        const prevCount = (state.userPayload && state.userPayload.daily) ? state.userPayload.daily.length : 0;
+        const nextCount = res.daily ? res.daily.length : 0;
+        if (nextCount === 0 && prevCount > 0) {
+          if (!silent) showToast("Database sheet is currently updating. Keeping latest verified records.");
+        } else {
+          state.userPayload = res;
+          applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+          if (!silent) showToast("Synced latest live records and targets.", "success");
+        }
+      } catch (err) {
+        if (!silent) {
+          document.getElementById("dash-error-msg").textContent = err.message || "Network error while syncing. Try again.";
+          errBanner.classList.remove("hidden");
+        }
+      } finally {
+        icon.classList.remove("spinning");
+        refreshBtn.disabled = false;
+      }
+    }
+
+    // ==================== 14-SEGMENT PROGRESS & LOGIN EVENTS ====================
+    const nidInput = document.getElementById("nid-input");
+    const nidCounter = document.getElementById("nid-counter");
+    const nidSegments = document.getElementById("nid-segments");
+    const loginError = document.getElementById("login-error");
+    const loginErrorText = document.getElementById("login-error-text");
+
+    document.getElementById("eye-icon").innerHTML = SVG_EYE;
+    nidSegments.innerHTML = Array.from({ length: 14 }, () => `<span class="nid-seg"></span>`).join("");
+
+    function updateNidSegments(len) {
+      const bars = nidSegments.children;
+      const complete = len === 14;
+      for (let i = 0; i < bars.length; i++) {
+        bars[i].className = i < len ? (complete ? "nid-seg complete" : "nid-seg filled") : "nid-seg";
+      }
+    }
+
+    nidInput.addEventListener("input", () => {
+      nidInput.value = nidInput.value.replace(/\D/g, "").slice(0, 14);
+      nidCounter.textContent = `${nidInput.value.length} / 14`;
+      updateNidSegments(nidInput.value.length);
+      loginError.classList.add("hidden");
+    });
+
+    document.getElementById("toggle-nid-visibility").addEventListener("click", () => {
+      const isPass = nidInput.type === "password";
+      nidInput.type = isPass ? "text" : "password";
+      document.getElementById("eye-icon").innerHTML = isPass ? SVG_EYE_OFF : SVG_EYE;
+    });
+
+    document.querySelectorAll(".demo-fill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        nidInput.value = btn.dataset.demoId;
+        nidCounter.textContent = `${nidInput.value.length} / 14`;
+        updateNidSegments(nidInput.value.length);
+        loginError.classList.add("hidden");
+        document.getElementById("login-form").requestSubmit();
+      });
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nid = nidInput.value.trim();
+      if (nid.length !== 14) {
+        loginErrorText.textContent = "Enter your complete 14-digit National ID to continue.";
+        loginError.classList.remove("hidden");
+        return;
+      }
+
+      loginError.classList.add("hidden");
+      const btn = document.getElementById("login-submit-btn");
+      const lbl = document.getElementById("login-btn-label");
+      btn.disabled = true;
+      lbl.textContent = "Signing in...";
+
+      try {
+        const res = await fetchFromServer(nid, "login");
+        if (!res.ok) {
+          loginErrorText.textContent = res.message || "National ID not found in the sheet.";
+          loginError.classList.remove("hidden");
+          return;
+        }
+        state.nationalId = nid;
+        state.userPayload = res;
+        document.getElementById("login-view").classList.add("hidden");
+        document.getElementById("dashboard-view").classList.remove("hidden");
+        applyFilterAndRender("yesterday");
+        startTargetPolling();
+
+        if (res.partial) {
+          hydrateFullHistoryInBackground(nid);
+        }
+      } catch (err) {
+        loginErrorText.textContent = err.message || "Could not reach the Google Sheet API. Verify your URL and try again.";
+        loginError.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        lbl.textContent = "Sign in";
+      }
+    });
+
+    // Presets & Custom Range
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const preset = btn.dataset.preset;
+        if (preset === "custom") { setPresetActiveUI("custom"); return; }
+        applyFilterAndRender(preset);
+      });
+    });
+
+    document.getElementById("apply-custom-btn").addEventListener("click", () => {
+      const start = document.getElementById("custom-start").value;
+      const end = document.getElementById("custom-end").value;
+      if (!start || !end) { showToast("Select both From and To dates.", "error"); return; }
+      if (start > end) { showToast("From date must be before To date.", "error"); return; }
+      applyFilterAndRender("custom", start, end);
+    });
+
+    document.getElementById("empty-switch-30d").addEventListener("click", () => applyFilterAndRender("30d"));
+    document.getElementById("empty-switch-all").addEventListener("click", () => applyFilterAndRender("all"));
+
+    document.getElementById("table-category-filter").addEventListener("change", (e) => {
+      state.categoryFilter = e.target.value;
+      if (state.currentView) renderDailyTable(state.currentView.daily);
+    });
+
+    document.getElementById("export-csv-btn").addEventListener("click", () => {
+      if (!state.currentView || !state.currentView.daily.length) { showToast("No rows available to export.", "error"); return; }
+      const header = ["Shift Day", "LIDAR FP 100f", "LIDAR FP 200f", "LIDAR QA 100f", "LIDAR QA 200f", "Lane Line FP", "Lane Line QA", "Total", "Avg Min", "Target Status"];
+      const lines = [header.map(csvSafe).join(",")].concat(
+        state.currentView.daily.map((d) => [
+          d.date, d.lidar_fp_100, d.lidar_fp_200, d.lidar_qa_100, d.lidar_qa_200,
+          d.laneline_fp, d.laneline_qa, d.total, d.avgMinutes, d.targetEval.label,
+        ].map(csvSafe).join(","))
+      );
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `meti_production_${state.currentView.range.startDate}_to_${state.currentView.range.endDate}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("CSV exported.", "success");
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", () => forceRefreshFromServer(false));
+    document.getElementById("retry-fetch-btn").addEventListener("click", () => forceRefreshFromServer(false));
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      stopTargetPolling();
+      state.nationalId = "";
+      state.isAdmin = false;
+      state.userPayload = null;
+      state.currentView = null;
+      clearSessionCache();
+      document.getElementById("adm-passcode").value = "";
+      nidInput.value = "";
+      nidInput.type = "password";
+      document.getElementById("eye-icon").innerHTML = SVG_EYE;
+      nidCounter.textContent = "0 / 14";
+      updateNidSegments(0);
+      document.getElementById("dashboard-view").classList.add("hidden");
+      document.getElementById("login-view").classList.remove("hidden");
+    });
+
+    document.getElementById("login-theme-btn").addEventListener("click", toggleTheme);
+    document.getElementById("dash-theme-btn").addEventListener("click", toggleTheme);
+
+    // ==================== ADMIN TARGETS DIALOG ====================
+    const adminModal = document.getElementById("admin-modal");
+    const adminSaveStatus = document.getElementById("admin-save-status");
+
+    function openAdminModal() {
+      const tg = state.currentView?.targets || state.liveTargets || state.demoTargets;
+      document.getElementById("adm-fp100").value = tg.lidar_fp_100;
+      document.getElementById("adm-qa100").value = tg.lidar_qa_100;
+      document.getElementById("adm-fp200").value = tg.lidar_fp_200;
+      document.getElementById("adm-qa200").value = tg.lidar_qa_200;
+      document.getElementById("adm-llfp").value = tg.laneline_fp;
+      document.getElementById("adm-llqa").value = tg.laneline_qa;
+      document.getElementById("adm-passcode").value = "";
+      adminSaveStatus.classList.add("hidden");
+      if (state.targetsUpdatedAt) {
+        document.getElementById("admin-last-updated").textContent =
+          `Last saved on server: ${new Date(state.targetsUpdatedAt).toLocaleString()}`;
+      }
+      adminModal.classList.remove("hidden");
+    }
+    function closeAdminModal() {
+      document.getElementById("adm-passcode").value = "";
+      adminModal.classList.add("hidden");
+    }
+
+    document.getElementById("open-admin-btn").addEventListener("click", openAdminModal);
+    document.getElementById("close-admin-modal").addEventListener("click", closeAdminModal);
+    document.getElementById("admin-cancel-btn").addEventListener("click", closeAdminModal);
+    adminModal.addEventListener("click", (e) => { if (e.target === adminModal) closeAdminModal(); });
+
+    document.getElementById("admin-targets-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const next = {
+        lidar_fp_100: parseFloat(document.getElementById("adm-fp100").value) || 0,
+        lidar_qa_100: parseFloat(document.getElementById("adm-qa100").value) || 0,
+        lidar_fp_200: parseFloat(document.getElementById("adm-fp200").value) || 0,
+        lidar_qa_200: parseFloat(document.getElementById("adm-qa200").value) || 0,
+        laneline_fp: parseFloat(document.getElementById("adm-llfp").value) || 0,
+        laneline_qa: parseFloat(document.getElementById("adm-llqa").value) || 0,
+      };
+      const adminPasscode = document.getElementById("adm-passcode").value;
+
+      if (state.apiUrl && !adminPasscode) {
+        showToast("Enter your Admin Passcode to save live targets.", "error");
+        return;
+      }
+
+      const saveBtn = document.getElementById("admin-save-btn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+      adminSaveStatus.classList.add("hidden");
+
+      try {
+        if (!state.apiUrl) {
+          state.demoTargets = next;
+          try { localStorage.setItem("meti_demo_targets_v5", JSON.stringify(next)); } catch (_) {}
+          state.userPayload.targets = next;
+          applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+          adminSaveStatus.textContent = "Saved in demo mode. Connect your live sheet to sync globally.";
+          adminSaveStatus.classList.remove("hidden");
+          return;
+        }
+
+        const data = await postApi({
+          action: "setTargets",
+          nationalId: state.nationalId,
+          adminPasscode,
+          targets: next,
+        });
+        if (!data.ok) throw new Error(data.message || "Could not save targets.");
+
+        state.liveTargets = { ...DEFAULT_TARGETS, ...data.targets };
+        state.targetsUpdatedAt = data.targetsUpdatedAt || new Date().toISOString();
+        state.userPayload.targets = state.liveTargets;
+        writeSessionCache(state.userPayload);
+        applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+
+        document.getElementById("admin-last-updated").textContent =
+          `Last saved on server: ${new Date(state.targetsUpdatedAt).toLocaleString()}`;
+        adminSaveStatus.textContent = "Targets saved to server and active immediately for all operators.";
+        adminSaveStatus.classList.remove("hidden");
+        showToast("Live targets saved for all operators.", "success");
+      } catch (err) {
+        showToast(err.message || "Failed to save targets.", "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save targets";
+      }
+    });
+
+    document.getElementById("admin-rebuild-cache-btn").addEventListener("click", async () => {
+      if (!state.apiUrl) { showToast("Demo mode uses local data."); return; }
+      const adminPasscode = document.getElementById("adm-passcode").value;
+      if (!adminPasscode) { showToast("Enter your Admin Passcode first.", "error"); return; }
+
+      const btn = document.getElementById("admin-rebuild-cache-btn");
+      btn.disabled = true;
+      try {
+        const data = await postApi({
+          action: "rebuildCache",
+          nationalId: state.nationalId,
+          adminPasscode,
+        });
+        if (!data.ok) throw new Error(data.message || "Cache rebuild failed.");
+        showToast("Server cache rebuilt.", "success");
+        forceRefreshFromServer(true);
+      } catch (err) {
+        showToast(err.message || "Failed to rebuild cache.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ==================== DEV-ONLY API SETUP DIALOG ====================
+    const setupModal = document.getElementById("setup-modal");
+    const apiUrlInput = document.getElementById("api-url-input");
+    function openSetupModal() {
+      if (state.isUrlLocked) return;
+      apiUrlInput.value = state.apiUrl || "";
+      setupModal.classList.remove("hidden");
+    }
+    function closeSetupModal() { setupModal.classList.add("hidden"); }
+
+    document.getElementById("open-setup-from-login").addEventListener("click", openSetupModal);
+    document.getElementById("close-setup-modal").addEventListener("click", closeSetupModal);
+    setupModal.addEventListener("click", (e) => { if (e.target === setupModal) closeSetupModal(); });
+
+    document.getElementById("save-api-url-btn").addEventListener("click", () => {
+      if (state.isUrlLocked) return;
+      const val = apiUrlInput.value.trim();
+      if (val && !isAllowedAppsScriptUrl(val)) {
+        showToast("URL must match https://script.google.com/macros/s/.../exec", "error");
+        return;
+      }
+      state.apiUrl = val;
+      try {
+        if (val) localStorage.setItem("meti_apps_script_url", val);
+        else localStorage.removeItem("meti_apps_script_url");
+      } catch (_) {}
+      updateModeIndicators();
+      closeSetupModal();
+      prewarmServer();
+      showToast(val ? "Connected to live Google Sheet." : "Switched to demo mode.", "success");
+      if (state.nationalId) forceRefreshFromServer(false);
+    });
+
+    document.getElementById("reset-demo-btn").addEventListener("click", () => {
+      if (state.isUrlLocked) return;
+      apiUrlInput.value = "";
+      state.apiUrl = "";
+      try { localStorage.removeItem("meti_apps_script_url"); } catch (_) {}
+      updateModeIndicators();
+      closeSetupModal();
+      showToast("Switched to demo mode.");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeAdminModal();
+        closeSetupModal();
+      }
+    });
+
+    // Init
+    updateModeIndicators();
+    syncThemeIcons();
+    prewarmServer();
+  </script>
 </body>
 </html>
