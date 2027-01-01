@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@200..500,0,0..100&display=swap" rel="stylesheet" />
   <style>
     /* Hallmark · shape: app screen · genre: modern-minimal · theme: Vantage · vantage: terrain/steel · deal: manual · redesign: full · scope: app · v2.0.0 */
-    /* Critique: Replaced placeholder box mark with the animated dual-chevron METI SVG logo, removed the user-facing API button, added live Today filtering, renamed to METI-Production Dashboard, and added automatic live-target sync polling. */
+    /* Critique: Added Admin Date-Range Target Schedules (From/To + Apply All + Edit/Delete rules) with per-day evaluation across all views while keeping Vantage steel hairlines, animated METI logo, and zero-flicker refresh. */
 
     :root {
       color-scheme: dark;
@@ -335,6 +335,16 @@
       border-color: var(--color-accent-hi);
     }
 
+    button.danger {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background-color: var(--color-danger-bg);
+      border-color: var(--color-danger);
+    }
+
     button.ghost {
       border-color: transparent;
       color: var(--color-ink-2);
@@ -345,6 +355,12 @@
       background-color: var(--color-hover);
       border-color: transparent;
       color: var(--color-ink);
+    }
+
+    button.sm {
+      min-height: 28px;
+      padding: 0 var(--sp-3);
+      font-size: var(--text-xs);
     }
 
     button.icon-btn {
@@ -908,8 +924,8 @@
     .modal-dialog {
       position: relative;
       width: 100%;
-      max-width: 520px;
-      max-height: 90vh;
+      max-width: 600px;
+      max-height: 92vh;
       overflow-y: auto;
       background-color: var(--color-paper-2);
       border: var(--rule-hair) solid var(--color-rule-2);
@@ -930,6 +946,44 @@
       flex-direction: column;
       gap: var(--sp-3);
     }
+
+    .scope-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+    }
+
+    .scope-tab {
+      min-height: 32px;
+      padding: 0 var(--sp-3);
+      font-size: var(--text-xs);
+      color: var(--color-muted);
+      border-color: var(--color-rule);
+    }
+
+    .scope-tab[aria-pressed="true"] {
+      background-color: var(--color-paper-3);
+      border-color: var(--color-accent);
+      color: var(--color-ink);
+    }
+
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      border-top: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .schedule-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      padding: var(--sp-3) 0;
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .schedule-row:last-child { border-bottom: 0; }
 
     /* Toast */
     .toast-host {
@@ -1295,7 +1349,7 @@
         <div class="panel-header">
           <div>
             <h2>Daily log</h2>
-            <p class="secondary">Shift-day submissions, 100f and 200f LIDAR split, and target verdict</p>
+            <p class="secondary">Shift-day submissions, 100f and 200f LIDAR split, and per-day target verdict</p>
           </div>
           <div class="row">
             <div>
@@ -1345,13 +1399,13 @@
     </main>
   </section>
 
-  <!-- ==================== ADMIN DIALOG ==================== -->
+  <!-- ==================== ADMIN DIALOG (DATE-RANGE SCHEDULES + APPLY ALL) ==================== -->
   <div id="admin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
     <div class="modal-dialog ticks stack">
       <div class="row-between">
         <div>
-          <h2 id="admin-modal-title">Edit live daily targets</h2>
-          <p id="admin-last-updated" class="secondary">Protected by server-side Admin Passcode. Changes apply immediately to all operators.</p>
+          <h2 id="admin-modal-title">Manage daily targets</h2>
+          <p id="admin-last-updated" class="secondary">Apply targets across all days or schedule custom date ranges.</p>
         </div>
         <button id="close-admin-modal" type="button" class="icon-btn ghost" aria-label="Close dialog">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1359,6 +1413,41 @@
       </div>
 
       <form id="admin-targets-form" class="stack">
+        <!-- Scope Selector: Date Range vs Apply All vs Default Only -->
+        <div class="settings-group">
+          <div class="row-between">
+            <h3>Target scope</h3>
+            <span id="admin-db-range-hint" class="secondary tabular"></span>
+          </div>
+          <div class="scope-tabs" role="group" aria-label="Target application mode">
+            <button type="button" class="scope-tab" data-scope="range" aria-pressed="true">Date range (From / To)</button>
+            <button type="button" class="scope-tab" data-scope="apply_all" aria-pressed="false">Apply to all days</button>
+            <button type="button" class="scope-tab" data-scope="default_only" aria-pressed="false">Default fallback only</button>
+          </div>
+          <p id="admin-scope-desc" class="secondary">Assigns these targets specifically to the chosen date range without affecting other days.</p>
+
+          <div id="admin-range-fields" class="stack-sm">
+            <div class="form-grid-2">
+              <div>
+                <label for="adm-range-start">From date</label>
+                <input id="adm-range-start" type="date" class="tabular" />
+              </div>
+              <div>
+                <label for="adm-range-end">To date</label>
+                <input id="adm-range-end" type="date" class="tabular" />
+              </div>
+            </div>
+            <div>
+              <label for="adm-range-label">Rule label (optional)</label>
+              <input id="adm-range-label" type="text" maxlength="60" placeholder="Example: Wave 2 Lane Line update" />
+            </div>
+            <div id="admin-editing-banner" class="row-between hidden">
+              <span class="badge badge-success">Editing saved schedule</span>
+              <button id="admin-cancel-edit-btn" type="button" class="ghost sm">Cancel edit</button>
+            </div>
+          </div>
+        </div>
+
         <div class="settings-group">
           <h3>LIDAR 100 Frames</h3>
           <div class="form-grid-2">
@@ -1418,11 +1507,20 @@
             </button>
             <div class="row">
               <button id="admin-cancel-btn" type="button">Close</button>
-              <button id="admin-save-btn" type="submit" class="primary">Save targets</button>
+              <button id="admin-save-btn" type="submit" class="primary">Save range rule</button>
             </div>
           </div>
         </div>
       </form>
+
+      <!-- Active Schedules Overview -->
+      <div class="settings-group">
+        <div class="row-between">
+          <h3>Active target rules</h3>
+          <button id="admin-clear-schedules-btn" type="button" class="ghost sm hidden">Clear all ranges</button>
+        </div>
+        <div id="admin-schedules-list" class="schedule-list"></div>
+      </div>
     </div>
   </div>
 
@@ -1484,12 +1582,16 @@
       customEnd: "",
       categoryFilter: "all",
       liveTargets: null,
+      liveSchedules: [],
       targetsUpdatedAt: "",
       userPayload: null,
       currentView: null,
       demoTargets: { ...DEFAULT_TARGETS },
+      demoSchedules: [],
       selectedChartIdx: -1,
       targetPollTimer: null,
+      adminScope: "range",
+      editingScheduleId: "",
     };
 
     // ==================== SECURITY HELPERS ====================
@@ -1536,7 +1638,6 @@
       toRemove.forEach((k) => localStorage.removeItem(k));
     } catch (_) {}
 
-    // Initialize API URL (pinned production URL wins & locks setup UI)
     if (isAllowedAppsScriptUrl(APPS_SCRIPT_URL)) {
       state.apiUrl = APPS_SCRIPT_URL;
       state.isUrlLocked = true;
@@ -1554,6 +1655,11 @@
       }
       const savedDemoTargets = localStorage.getItem("meti_demo_targets_v5");
       if (savedDemoTargets) state.demoTargets = { ...DEFAULT_TARGETS, ...JSON.parse(savedDemoTargets) };
+      const savedDemoSchedules = localStorage.getItem("meti_demo_schedules_v5");
+      if (savedDemoSchedules) {
+        const parsed = JSON.parse(savedDemoSchedules);
+        if (Array.isArray(parsed)) state.demoSchedules = parsed;
+      }
     } catch (_) {}
 
     // ==================== INLINE SVG ICONS ====================
@@ -1578,6 +1684,43 @@
       syncThemeIcons();
     }
 
+    // ==================== DATE-RANGE TARGET RESOLUTION ====================
+    function getActiveConfig() {
+      if (state.apiUrl) {
+        const base = { ...DEFAULT_TARGETS, ...(state.userPayload?.targets || {}), ...(state.liveTargets || {}) };
+        const schedules = Array.isArray(state.liveSchedules) && state.liveSchedules.length
+          ? state.liveSchedules
+          : (Array.isArray(state.userPayload?.targetSchedules) ? state.userPayload.targetSchedules : []);
+        return { defaultTargets: base, schedules };
+      }
+      return {
+        defaultTargets: { ...DEFAULT_TARGETS, ...(state.demoTargets || {}) },
+        schedules: Array.isArray(state.demoSchedules) ? state.demoSchedules : [],
+      };
+    }
+
+    /**
+     * Resolves the exact targets active on a given YYYY-MM-DD shift day.
+     * Checks date-range schedules from newest to oldest; falls back to defaultTargets.
+     */
+    function getTargetsForDate(dateStr, defaultTargets, schedules) {
+      if (Array.isArray(schedules) && dateStr) {
+        for (let i = schedules.length - 1; i >= 0; i--) {
+          const s = schedules[i];
+          if (s && s.startDate && s.endDate && dateStr >= s.startDate && dateStr <= s.endDate) {
+            return {
+              targets: { ...DEFAULT_TARGETS, ...(s.targets || {}) },
+              matchedSchedule: s,
+            };
+          }
+        }
+      }
+      return {
+        targets: { ...DEFAULT_TARGETS, ...(defaultTargets || {}) },
+        matchedSchedule: null,
+      };
+    }
+
     // ==================== PRE-WARM + LIVE TARGETS POLLING ====================
     function prewarmServer() {
       const pillTxt = document.getElementById("warmup-pill-text");
@@ -1599,9 +1742,11 @@
         .then((d) => {
           if (d && d.targets) {
             state.liveTargets = { ...DEFAULT_TARGETS, ...d.targets };
+            state.liveSchedules = Array.isArray(d.targetSchedules) ? d.targetSchedules : [];
             state.targetsUpdatedAt = d.targetsUpdatedAt || "";
             if (state.userPayload) {
               state.userPayload.targets = state.liveTargets;
+              state.userPayload.targetSchedules = state.liveSchedules;
               applyFilterAndRender(state.preset, state.customStart, state.customEnd);
             }
           }
@@ -1626,17 +1771,22 @@
         if (!d || !d.ok || !d.targets) return;
 
         const nextTargets = { ...DEFAULT_TARGETS, ...d.targets };
+        const nextSchedules = Array.isArray(d.targetSchedules) ? d.targetSchedules : [];
         const nextUpdatedAt = d.targetsUpdatedAt || "";
         const changed =
           (nextUpdatedAt && nextUpdatedAt !== state.targetsUpdatedAt) ||
-          JSON.stringify(nextTargets) !== JSON.stringify(state.liveTargets || {});
+          JSON.stringify(nextTargets) !== JSON.stringify(state.liveTargets || {}) ||
+          JSON.stringify(nextSchedules) !== JSON.stringify(state.liveSchedules || []);
 
         if (changed) {
           state.liveTargets = nextTargets;
+          state.liveSchedules = nextSchedules;
           state.targetsUpdatedAt = nextUpdatedAt;
           state.userPayload.targets = nextTargets;
+          state.userPayload.targetSchedules = nextSchedules;
           writeSessionCache(state.userPayload);
           applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+          if (!adminModal.classList.contains("hidden")) renderAdminSchedulesList();
           showToast("Daily targets updated by Admin.", "success");
         }
       } catch (_) {}
@@ -1667,7 +1817,7 @@
       const users = {
         "29901010100001": { name: "Karim Hassan El-Sayed", shift: "Morning Shift", mode: "both", seed: 17, isAdmin: false },
         "30203100100003": { name: "Sara Mostafa Ibrahim", shift: "Night Shift", mode: "laneline", seed: 31, isAdmin: false },
-        "29901010100099": { name: "Demo Admin", shift: "Operations", mode: "lidar", seed: 29, isAdmin: true },
+        "29901010100099": { name: "Demo Admin", shift: "Operations", mode: "both", seed: 29, isAdmin: true },
       };
       const records = {};
       Object.keys(users).forEach((nid) => {
@@ -1813,12 +1963,13 @@
             message: "National ID not found in Demo Mode. Select a preview account or connect your live sheet.",
           };
         }
-        return { ...demo, targets: { ...state.demoTargets } };
+        return { ...demo, targets: { ...state.demoTargets }, targetSchedules: state.demoSchedules.slice() };
       }
 
       const data = await postApi({ action, nationalId });
       if (data && data.ok) {
         if (data.targets) state.liveTargets = { ...DEFAULT_TARGETS, ...data.targets };
+        if (Array.isArray(data.targetSchedules)) state.liveSchedules = data.targetSchedules;
         if (data.targetsUpdatedAt) state.targetsUpdatedAt = data.targetsUpdatedAt;
         writeSessionCache(data);
       }
@@ -1847,14 +1998,12 @@
       }
     }
 
-    // ==================== 0ms CLIENT FILTERING ====================
+    // ==================== 0ms CLIENT FILTERING (PER-DAY TARGET SCHEDULE AWARE) ====================
     function computeFilteredView(payload, preset, customStart, customEnd) {
       const todayStr = getCairoTodayStr();
       const yesterdayStr = shiftDateStr(todayStr, -1);
       const allDaily = payload.daily || [];
-      const targets = state.apiUrl
-        ? { ...DEFAULT_TARGETS, ...(payload.targets || {}), ...(state.liveTargets || {}) }
-        : { ...DEFAULT_TARGETS, ...(state.demoTargets || {}) };
+      const { defaultTargets, schedules } = getActiveConfig();
 
       let startDate = yesterdayStr;
       let endDate = yesterdayStr;
@@ -1872,7 +2021,23 @@
 
       const daily = allDaily
         .filter((d) => d.date >= startDate && d.date <= endDate)
-        .map((d) => ({ ...d, targetEval: evaluateDayTarget(d, targets) }));
+        .map((d) => {
+          const resolved = getTargetsForDate(d.date, defaultTargets, schedules);
+          return {
+            ...d,
+            dayTargets: resolved.targets,
+            matchedSchedule: resolved.matchedSchedule,
+            targetEval: evaluateDayTarget(d, resolved.targets),
+          };
+        });
+
+      // Compute exact expected targets summed across each active day's specific schedule
+      const expectedTotals = {
+        lidar_fp_100: 0, lidar_qa_100: 0,
+        lidar_fp_200: 0, lidar_qa_200: 0,
+        laneline_fp: 0, laneline_qa: 0,
+      };
+      const distinctRuleSigs = new Set();
 
       const totals = daily.reduce(
         (acc, d) => {
@@ -1886,6 +2051,16 @@
           acc.laneline_qa += d.laneline_qa;
           acc.total += d.total;
           acc.totalMin += (d.totalMinutes !== undefined ? d.totalMinutes : d.total * d.avgMinutes);
+
+          const dt = d.dayTargets;
+          expectedTotals.lidar_fp_100 += dt.lidar_fp_100;
+          expectedTotals.lidar_qa_100 += dt.lidar_qa_100;
+          expectedTotals.lidar_fp_200 += dt.lidar_fp_200;
+          expectedTotals.lidar_qa_200 += dt.lidar_qa_200;
+          expectedTotals.laneline_fp += dt.laneline_fp;
+          expectedTotals.laneline_qa += dt.laneline_qa;
+          distinctRuleSigs.add(JSON.stringify(dt));
+
           if (d.targetEval.applicable) {
             acc.applicableDays++;
             acc.pctSum += d.targetEval.pct;
@@ -1900,6 +2075,13 @@
         }
       );
 
+      // Reference target rule for display chips:
+      // Single day -> that day's exact resolved target; Multi-day -> uniform rule or latest day's rule
+      const refTarget = daily.length > 0
+        ? daily[daily.length - 1].dayTargets
+        : getTargetsForDate(endDate, defaultTargets, schedules).targets;
+      const hasMixedSchedules = distinctRuleSigs.size > 1;
+
       let hasLidar = (totals.lidar_fp + totals.lidar_qa) > 0;
       let hasLane = (totals.laneline_fp + totals.laneline_qa) > 0;
       if (!hasLidar && !hasLane && allDaily.length > 0) {
@@ -1911,7 +2093,11 @@
       return {
         user: payload.user,
         isAdmin: Boolean(payload.isAdmin),
-        targets,
+        targets: refTarget,
+        defaultTargets,
+        schedules,
+        expectedTotals,
+        hasMixedSchedules,
         tracks: { hasLidar, hasLane },
         range: { preset, startDate, endDate, activeDays: daily.length },
         totals: {
@@ -1930,7 +2116,7 @@
     function updateModeIndicators() {
       const isLive = Boolean(state.apiUrl);
       document.getElementById("login-mode-dot").className = isLive ? "live-dot live-dot-on" : "live-dot live-dot-warn";
-      document.getElementById("login-mode-label").textContent = isLive ? "Live" : "Demo Mode";
+      document.getElementById("login-mode-label").textContent = isLive ? "Live Sheet" : "Demo Mode";
       document.getElementById("demo-helper-box").classList.toggle("hidden", isLive);
       document.getElementById("admin-passcode-group").classList.toggle("hidden", !isLive);
     }
@@ -1992,8 +2178,8 @@
     function renderTargetSection(view) {
       const t = view.totals;
       const tg = view.targets;
+      const exp = view.expectedTotals;
       const { hasLidar, hasLane } = view.tracks;
-      const activeDays = Math.max(1, view.range.activeDays);
 
       const titleEl = document.getElementById("target-banner-title");
       const badge = document.getElementById("target-verdict-badge");
@@ -2006,34 +2192,40 @@
       else titleEl.textContent = "Daily target status: Lane Line";
 
       const rules = [];
-      if (hasLidar) rules.push(`100f FP ${tg.lidar_fp_100}`, `100f QA ${tg.lidar_qa_100}`, `200f FP ${tg.lidar_fp_200}`, `200f QA ${tg.lidar_qa_200}`);
-      if (hasLane) rules.push(`LL FP ${tg.laneline_fp}`, `LL QA ${tg.laneline_qa}`);
+      if (view.hasMixedSchedules) {
+        rules.push("Date-range schedules active");
+      } else {
+        if (hasLidar) rules.push(`100f FP ${tg.lidar_fp_100}`, `100f QA ${tg.lidar_qa_100}`, `200f FP ${tg.lidar_fp_200}`, `200f QA ${tg.lidar_qa_200}`);
+        if (hasLane) rules.push(`LL FP ${tg.laneline_fp}`, `LL QA ${tg.laneline_qa}`);
+      }
       rulesEl.innerHTML = rules.map((r) => `<span class="badge">${escapeHtml(r)}</span>`).join("");
 
       const items = [];
       if (hasLidar) {
         items.push(
-          { label: "LIDAR 100f FP", swatch: "swatch-lidar-fp", val: t.lidar_fp_100, target: tg.lidar_fp_100 },
-          { label: "LIDAR 100f QA", swatch: "swatch-lidar-qa", val: t.lidar_qa_100, target: tg.lidar_qa_100 },
-          { label: "LIDAR 200f FP", swatch: "swatch-lidar-fp", val: t.lidar_fp_200, target: tg.lidar_fp_200 },
-          { label: "LIDAR 200f QA", swatch: "swatch-lidar-qa", val: t.lidar_qa_200, target: tg.lidar_qa_200 }
+          { label: "LIDAR 100f FP", swatch: "swatch-lidar-fp", val: t.lidar_fp_100, rate: tg.lidar_fp_100, expected: exp.lidar_fp_100 },
+          { label: "LIDAR 100f QA", swatch: "swatch-lidar-qa", val: t.lidar_qa_100, rate: tg.lidar_qa_100, expected: exp.lidar_qa_100 },
+          { label: "LIDAR 200f FP", swatch: "swatch-lidar-fp", val: t.lidar_fp_200, rate: tg.lidar_fp_200, expected: exp.lidar_fp_200 },
+          { label: "LIDAR 200f QA", swatch: "swatch-lidar-qa", val: t.lidar_qa_200, rate: tg.lidar_qa_200, expected: exp.lidar_qa_200 }
         );
       }
       if (hasLane) {
         items.push(
-          { label: "Lane Line FP", swatch: "swatch-lane-fp", val: t.laneline_fp, target: tg.laneline_fp },
-          { label: "Lane Line QA", swatch: "swatch-lane-qa", val: t.laneline_qa, target: tg.laneline_qa }
+          { label: "Lane Line FP", swatch: "swatch-lane-fp", val: t.laneline_fp, rate: tg.laneline_fp, expected: exp.laneline_fp },
+          { label: "Lane Line QA", swatch: "swatch-lane-qa", val: t.laneline_qa, rate: tg.laneline_qa, expected: exp.laneline_qa }
         );
       }
+
       gridEl.innerHTML = items.map((it) => {
-        const expected = it.target > 0 ? it.target * activeDays : 0;
-        const pct = expected > 0 ? Math.min(100, Math.round((it.val / expected) * 100)) : 0;
-        const met = expected > 0 && it.val >= expected;
+        const denom = it.expected > 0 ? it.expected : it.rate;
+        const pct = denom > 0 ? Math.min(100, Math.round((it.val / denom) * 100)) : 0;
+        const met = denom > 0 && it.val >= denom;
+        const rightTag = view.hasMixedSchedules ? `Req ${fmtNum(Math.round(it.expected))}` : `${it.rate}/d`;
         return `
           <div class="target-cell">
             <div class="target-cell-head">
               <span class="row"><span class="swatch ${it.swatch}"></span><span>${escapeHtml(it.label)}</span></span>
-              <span class="tabular">${escapeHtml(it.target)}/d</span>
+              <span class="tabular">${escapeHtml(rightTag)}</span>
             </div>
             <span class="target-cell-val">${escapeHtml(fmtNum(it.val))}</span>
             <div class="target-track" aria-hidden="true">
@@ -2053,20 +2245,24 @@
 
       if (isSingleDay) {
         const ev = view.daily[0]?.targetEval;
+        const sch = view.daily[0]?.matchedSchedule;
+        const ruleNote = sch ? ` (${sch.label || (sch.startDate + " to " + sch.endDate)})` : "";
         if (ev && ev.targeted) {
           badge.textContent = `TARGETED (${ev.pct}%)`;
           badge.className = "badge badge-accent";
-          sub.textContent = `Daily target achieved on ${view.range.startDate}.`;
+          sub.textContent = `Daily target achieved on ${view.range.startDate}${ruleNote}.`;
         } else {
           const pct = ev ? ev.pct : 0;
           badge.textContent = `NOT TARGETED (${pct}%)`;
           badge.className = "badge badge-error";
-          sub.textContent = `Reached ${pct}% of daily target on ${view.range.startDate}.`;
+          sub.textContent = `Reached ${pct}% of daily target on ${view.range.startDate}${ruleNote}.`;
         }
       } else {
         badge.textContent = `${t.targetedDays} / ${t.applicableDays} days targeted`;
         badge.className = (t.targetedDays === t.applicableDays || t.avgTargetPct >= 100) ? "badge badge-accent" : "badge badge-warning";
-        sub.textContent = `Average daily achievement: ${t.avgTargetPct}% across ${t.applicableDays} active shift days.`;
+        sub.textContent = view.hasMixedSchedules
+          ? `Average daily achievement: ${t.avgTargetPct}% across ${t.applicableDays} shift days (evaluated per-day using active date schedules).`
+          : `Average daily achievement: ${t.avgTargetPct}% across ${t.applicableDays} active shift days.`;
       }
     }
 
@@ -2076,8 +2272,8 @@
       const rows = [
         { name: "LIDAR FP", tool: "SellIvandar2D", swatch: "swatch-lidar-fp", detail: `100f: ${fmtNum(t.lidar_fp_100)} / 200f: ${fmtNum(t.lidar_fp_200)}`, val: t.lidar_fp },
         { name: "LIDAR QA", tool: "SellIvandarQA", swatch: "swatch-lidar-qa", detail: `100f: ${fmtNum(t.lidar_qa_100)} / 200f: ${fmtNum(t.lidar_qa_200)}`, val: t.lidar_qa },
-        { name: "Lane Line FP", tool: "SellMapping", swatch: "swatch-lane-fp", detail: `Target ${view.targets.laneline_fp}/d`, val: t.laneline_fp },
-        { name: "Lane Line QA", tool: "SellMappingQA", swatch: "swatch-lane-qa", detail: `Target ${view.targets.laneline_qa}/d`, val: t.laneline_qa },
+        { name: "Lane Line FP", tool: "SellMapping", swatch: "swatch-lane-fp", detail: view.hasMixedSchedules ? "Per-day schedule" : `Target ${view.targets.laneline_fp}/d`, val: t.laneline_fp },
+        { name: "Lane Line QA", tool: "SellMappingQA", swatch: "swatch-lane-qa", detail: view.hasMixedSchedules ? "Per-day schedule" : `Target ${view.targets.laneline_qa}/d`, val: t.laneline_qa },
       ];
       document.getElementById("pipeline-table-body").innerHTML = rows.map((r) => {
         const pct = t.total > 0 ? Math.round((r.val / denom) * 100) : 0;
@@ -2235,6 +2431,8 @@
         const rowTotal = filter === "lidar" ? d.lidar_fp + d.lidar_qa : filter === "laneline" ? d.laneline_fp + d.laneline_qa : d.total;
         const ev = d.targetEval;
         const badgeCls = !ev.applicable ? "badge" : ev.targeted ? "badge badge-accent" : "badge badge-error";
+        const dt = d.dayTargets || DEFAULT_TARGETS;
+        const ruleTitle = `Targets: 100f ${dt.lidar_fp_100}/${dt.lidar_qa_100}, 200f ${dt.lidar_fp_200}/${dt.lidar_qa_200}, LL ${dt.laneline_fp}/${dt.laneline_qa}`;
         return `
           <tr>
             <td class="tabular">${escapeHtml(d.date)}</td>
@@ -2246,7 +2444,7 @@
             <td class="num col-laneline ${filter === "lidar" ? "hidden" : ""}">${escapeHtml(fmtNum(d.laneline_qa))}</td>
             <td class="num"><strong>${escapeHtml(fmtNum(rowTotal))}</strong></td>
             <td class="num secondary">${escapeHtml(d.avgMinutes)}m</td>
-            <td class="center"><span class="${badgeCls}">${escapeHtml(ev.label)}</span></td>
+            <td class="center"><span class="${badgeCls}" title="${escapeHtml(ruleTitle)}">${escapeHtml(ev.label)}</span></td>
           </tr>
         `;
       }).join("");
@@ -2432,35 +2630,248 @@
     document.getElementById("login-theme-btn").addEventListener("click", toggleTheme);
     document.getElementById("dash-theme-btn").addEventListener("click", toggleTheme);
 
-    // ==================== ADMIN TARGETS DIALOG ====================
+    // ==================== ADMIN TARGETS & DATE SCHEDULES DIALOG ====================
     const adminModal = document.getElementById("admin-modal");
     const adminSaveStatus = document.getElementById("admin-save-status");
+    const adminSaveBtn = document.getElementById("admin-save-btn");
+    const adminRangeFields = document.getElementById("admin-range-fields");
+    const adminScopeDesc = document.getElementById("admin-scope-desc");
+    const adminEditingBanner = document.getElementById("admin-editing-banner");
 
-    function openAdminModal() {
-      const tg = state.currentView?.targets || state.liveTargets || state.demoTargets;
+    function fillAdminTargetInputs(tg) {
       document.getElementById("adm-fp100").value = tg.lidar_fp_100;
       document.getElementById("adm-qa100").value = tg.lidar_qa_100;
       document.getElementById("adm-fp200").value = tg.lidar_fp_200;
       document.getElementById("adm-qa200").value = tg.lidar_qa_200;
       document.getElementById("adm-llfp").value = tg.laneline_fp;
       document.getElementById("adm-llqa").value = tg.laneline_qa;
+    }
+
+    function setAdminScope(scope) {
+      state.adminScope = scope;
+      document.querySelectorAll(".scope-tab").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.scope === scope ? "true" : "false");
+      });
+      adminRangeFields.classList.toggle("hidden", scope !== "range");
+
+      if (scope === "range") {
+        adminScopeDesc.textContent = "Assigns these targets specifically to the chosen date range without affecting other days.";
+        adminSaveBtn.textContent = state.editingScheduleId ? "Update range rule" : "Save range rule";
+      } else if (scope === "apply_all") {
+        state.editingScheduleId = "";
+        adminEditingBanner.classList.add("hidden");
+        adminScopeDesc.textContent = "Applies these targets uniformly to all days in the database and clears any date-range overrides.";
+        adminSaveBtn.textContent = "Apply to all days";
+      } else {
+        state.editingScheduleId = "";
+        adminEditingBanner.classList.add("hidden");
+        adminScopeDesc.textContent = "Updates the default fallback targets for days not covered by a date-range schedule.";
+        adminSaveBtn.textContent = "Save default targets";
+      }
+    }
+
+    function formatTargetSummary(tg) {
+      return `100f ${tg.lidar_fp_100}/${tg.lidar_qa_100}  200f ${tg.lidar_fp_200}/${tg.lidar_qa_200}  LL ${tg.laneline_fp}/${tg.laneline_qa}`;
+    }
+
+    function renderAdminSchedulesList() {
+      const listEl = document.getElementById("admin-schedules-list");
+      const clearBtn = document.getElementById("admin-clear-schedules-btn");
+      const { defaultTargets, schedules } = getActiveConfig();
+      clearBtn.classList.toggle("hidden", schedules.length === 0);
+
+      const rows = [
+        `
+          <div class="schedule-row">
+            <div class="stack-xs">
+              <div class="row">
+                <strong>Default (all other days)</strong>
+                <span class="badge">Fallback</span>
+              </div>
+              <span class="secondary tabular">${escapeHtml(formatTargetSummary(defaultTargets))}</span>
+            </div>
+            <button type="button" class="sm load-default-btn">Load</button>
+          </div>
+        `,
+      ];
+
+      schedules.forEach((s) => {
+        const title = s.label ? `${s.startDate} to ${s.endDate} (${s.label})` : `${s.startDate} to ${s.endDate}`;
+        rows.push(`
+          <div class="schedule-row">
+            <div class="stack-xs">
+              <div class="row">
+                <strong class="tabular">${escapeHtml(title)}</strong>
+                <span class="badge badge-success">Range</span>
+              </div>
+              <span class="secondary tabular">${escapeHtml(formatTargetSummary(s.targets))}</span>
+            </div>
+            <div class="row">
+              <button type="button" class="sm edit-schedule-btn" data-id="${escapeHtml(s.id)}">Edit</button>
+              <button type="button" class="sm danger delete-schedule-btn" data-id="${escapeHtml(s.id)}">Delete</button>
+            </div>
+          </div>
+        `);
+      });
+
+      listEl.innerHTML = rows.join("");
+
+      listEl.querySelector(".load-default-btn").addEventListener("click", () => {
+        fillAdminTargetInputs(defaultTargets);
+        setAdminScope("apply_all");
+      });
+
+      listEl.querySelectorAll(".edit-schedule-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const s = schedules.find((x) => x.id === btn.dataset.id);
+          if (!s) return;
+          state.editingScheduleId = s.id;
+          document.getElementById("adm-range-start").value = s.startDate;
+          document.getElementById("adm-range-end").value = s.endDate;
+          document.getElementById("adm-range-label").value = s.label || "";
+          fillAdminTargetInputs(s.targets);
+          adminEditingBanner.classList.remove("hidden");
+          setAdminScope("range");
+        });
+      });
+
+      listEl.querySelectorAll(".delete-schedule-btn").forEach((btn) => {
+        btn.addEventListener("click", () => handleDeleteSchedule(btn.dataset.id));
+      });
+    }
+
+    async function handleDeleteSchedule(scheduleId) {
+      if (!state.apiUrl) {
+        state.demoSchedules = state.demoSchedules.filter((s) => s.id !== scheduleId);
+        try { localStorage.setItem("meti_demo_schedules_v5", JSON.stringify(state.demoSchedules)); } catch (_) {}
+        if (state.editingScheduleId === scheduleId) {
+          state.editingScheduleId = "";
+          adminEditingBanner.classList.add("hidden");
+          setAdminScope("range");
+        }
+        applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+        renderAdminSchedulesList();
+        showToast("Schedule removed in demo mode.", "success");
+        return;
+      }
+
+      const adminPasscode = document.getElementById("adm-passcode").value;
+      if (!adminPasscode) {
+        showToast("Enter your Admin Passcode first to delete a schedule.", "error");
+        document.getElementById("adm-passcode").focus();
+        return;
+      }
+
+      try {
+        const data = await postApi({
+          action: "deleteSchedule",
+          nationalId: state.nationalId,
+          adminPasscode,
+          scheduleId,
+        });
+        if (!data.ok) throw new Error(data.message || "Could not delete schedule.");
+
+        state.liveTargets = { ...DEFAULT_TARGETS, ...data.targets };
+        state.liveSchedules = Array.isArray(data.targetSchedules) ? data.targetSchedules : [];
+        state.targetsUpdatedAt = data.targetsUpdatedAt || new Date().toISOString();
+        state.userPayload.targets = state.liveTargets;
+        state.userPayload.targetSchedules = state.liveSchedules;
+        writeSessionCache(state.userPayload);
+
+        if (state.editingScheduleId === scheduleId) {
+          state.editingScheduleId = "";
+          adminEditingBanner.classList.add("hidden");
+          setAdminScope("range");
+        }
+        applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+        renderAdminSchedulesList();
+        showToast("Date-range rule deleted for all operators.", "success");
+      } catch (err) {
+        showToast(err.message || "Failed to delete schedule.", "error");
+      }
+    }
+
+    function openAdminModal() {
+      const { defaultTargets } = getActiveConfig();
+      const meta = state.userPayload?.meta || {};
+      const todayStr = getCairoTodayStr();
+      const minDate = meta.availableMinDate || shiftDateStr(todayStr, -30);
+      const maxDate = meta.availableMaxDate || todayStr;
+
+      document.getElementById("admin-db-range-hint").textContent = `DB dates: ${minDate} to ${maxDate}`;
+      document.getElementById("adm-range-start").value = state.currentView?.range?.startDate || minDate;
+      document.getElementById("adm-range-end").value = state.currentView?.range?.endDate || maxDate;
+      document.getElementById("adm-range-label").value = "";
+      state.editingScheduleId = "";
+      adminEditingBanner.classList.add("hidden");
+
+      fillAdminTargetInputs(state.currentView?.targets || defaultTargets);
+      setAdminScope("range");
       document.getElementById("adm-passcode").value = "";
       adminSaveStatus.classList.add("hidden");
       if (state.targetsUpdatedAt) {
         document.getElementById("admin-last-updated").textContent =
           `Last saved on server: ${new Date(state.targetsUpdatedAt).toLocaleString()}`;
       }
+      renderAdminSchedulesList();
       adminModal.classList.remove("hidden");
     }
+
     function closeAdminModal() {
       document.getElementById("adm-passcode").value = "";
+      state.editingScheduleId = "";
       adminModal.classList.add("hidden");
     }
+
+    document.querySelectorAll(".scope-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setAdminScope(btn.dataset.scope));
+    });
+
+    document.getElementById("admin-cancel-edit-btn").addEventListener("click", () => {
+      state.editingScheduleId = "";
+      adminEditingBanner.classList.add("hidden");
+      document.getElementById("adm-range-label").value = "";
+      setAdminScope("range");
+    });
 
     document.getElementById("open-admin-btn").addEventListener("click", openAdminModal);
     document.getElementById("close-admin-modal").addEventListener("click", closeAdminModal);
     document.getElementById("admin-cancel-btn").addEventListener("click", closeAdminModal);
     adminModal.addEventListener("click", (e) => { if (e.target === adminModal) closeAdminModal(); });
+
+    document.getElementById("admin-clear-schedules-btn").addEventListener("click", async () => {
+      if (!state.apiUrl) {
+        state.demoSchedules = [];
+        try { localStorage.setItem("meti_demo_schedules_v5", "[]"); } catch (_) {}
+        applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+        renderAdminSchedulesList();
+        showToast("All date-range rules cleared in demo mode.", "success");
+        return;
+      }
+      const adminPasscode = document.getElementById("adm-passcode").value;
+      if (!adminPasscode) {
+        showToast("Enter your Admin Passcode first.", "error");
+        document.getElementById("adm-passcode").focus();
+        return;
+      }
+      try {
+        const data = await postApi({
+          action: "clearSchedules",
+          nationalId: state.nationalId,
+          adminPasscode,
+        });
+        if (!data.ok) throw new Error(data.message || "Could not clear schedules.");
+        state.liveSchedules = [];
+        state.targetsUpdatedAt = data.targetsUpdatedAt || new Date().toISOString();
+        state.userPayload.targetSchedules = [];
+        writeSessionCache(state.userPayload);
+        applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+        renderAdminSchedulesList();
+        showToast("All date-range schedules cleared.", "success");
+      } catch (err) {
+        showToast(err.message || "Failed to clear schedules.", "error");
+      }
+    });
 
     document.getElementById("admin-targets-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2472,53 +2883,116 @@
         laneline_fp: parseFloat(document.getElementById("adm-llfp").value) || 0,
         laneline_qa: parseFloat(document.getElementById("adm-llqa").value) || 0,
       };
-      const adminPasscode = document.getElementById("adm-passcode").value;
+      const mode = state.adminScope;
+      const startDate = document.getElementById("adm-range-start").value;
+      const endDate = document.getElementById("adm-range-end").value;
+      const label = document.getElementById("adm-range-label").value.trim();
 
+      if (mode === "range") {
+        if (!startDate || !endDate) {
+          showToast("Select both From and To dates for this range rule.", "error");
+          return;
+        }
+        if (startDate > endDate) {
+          showToast("From date must be on or before To date.", "error");
+          return;
+        }
+      }
+
+      const adminPasscode = document.getElementById("adm-passcode").value;
       if (state.apiUrl && !adminPasscode) {
         showToast("Enter your Admin Passcode to save live targets.", "error");
+        document.getElementById("adm-passcode").focus();
         return;
       }
 
-      const saveBtn = document.getElementById("admin-save-btn");
-      saveBtn.disabled = true;
-      saveBtn.textContent = "Saving...";
+      const prevLabel = adminSaveBtn.textContent;
+      adminSaveBtn.disabled = true;
+      adminSaveBtn.textContent = "Saving...";
       adminSaveStatus.classList.add("hidden");
 
       try {
         if (!state.apiUrl) {
-          state.demoTargets = next;
-          try { localStorage.setItem("meti_demo_targets_v5", JSON.stringify(next)); } catch (_) {}
-          state.userPayload.targets = next;
+          if (mode === "range") {
+            if (state.editingScheduleId) {
+              const idx = state.demoSchedules.findIndex((s) => s.id === state.editingScheduleId);
+              if (idx !== -1) state.demoSchedules[idx] = { id: state.editingScheduleId, label, startDate, endDate, targets: next };
+            } else {
+              state.demoSchedules.push({ id: "demo_" + Date.now(), label, startDate, endDate, targets: next });
+            }
+            try { localStorage.setItem("meti_demo_schedules_v5", JSON.stringify(state.demoSchedules)); } catch (_) {}
+          } else if (mode === "apply_all") {
+            state.demoTargets = next;
+            state.demoSchedules = [];
+            try {
+              localStorage.setItem("meti_demo_targets_v5", JSON.stringify(next));
+              localStorage.setItem("meti_demo_schedules_v5", "[]");
+            } catch (_) {}
+          } else {
+            state.demoTargets = next;
+            try { localStorage.setItem("meti_demo_targets_v5", JSON.stringify(next)); } catch (_) {}
+          }
+
+          state.editingScheduleId = "";
+          adminEditingBanner.classList.add("hidden");
+          document.getElementById("adm-range-label").value = "";
+          state.userPayload.targets = { ...state.demoTargets };
+          state.userPayload.targetSchedules = state.demoSchedules.slice();
           applyFilterAndRender(state.preset, state.customStart, state.customEnd);
-          adminSaveStatus.textContent = "Saved in demo mode. Connect your live sheet to sync globally.";
+          renderAdminSchedulesList();
+          adminSaveStatus.textContent = mode === "range"
+            ? `Saved range rule (${startDate} to ${endDate}) in demo mode.`
+            : "Saved targets in demo mode.";
           adminSaveStatus.classList.remove("hidden");
           return;
         }
 
-        const data = await postApi({
+        const payload = {
           action: "setTargets",
+          mode,
           nationalId: state.nationalId,
           adminPasscode,
           targets: next,
-        });
+        };
+        if (mode === "range") {
+          payload.startDate = startDate;
+          payload.endDate = endDate;
+          payload.label = label;
+          if (state.editingScheduleId) payload.scheduleId = state.editingScheduleId;
+        }
+
+        const data = await postApi(payload);
         if (!data.ok) throw new Error(data.message || "Could not save targets.");
 
         state.liveTargets = { ...DEFAULT_TARGETS, ...data.targets };
+        state.liveSchedules = Array.isArray(data.targetSchedules) ? data.targetSchedules : [];
         state.targetsUpdatedAt = data.targetsUpdatedAt || new Date().toISOString();
         state.userPayload.targets = state.liveTargets;
+        state.userPayload.targetSchedules = state.liveSchedules;
         writeSessionCache(state.userPayload);
+
+        state.editingScheduleId = "";
+        adminEditingBanner.classList.add("hidden");
+        document.getElementById("adm-range-label").value = "";
+
         applyFilterAndRender(state.preset, state.customStart, state.customEnd);
+        renderAdminSchedulesList();
 
         document.getElementById("admin-last-updated").textContent =
           `Last saved on server: ${new Date(state.targetsUpdatedAt).toLocaleString()}`;
-        adminSaveStatus.textContent = "Targets saved to server and active immediately for all operators.";
+        adminSaveStatus.textContent = mode === "range"
+          ? `Range rule (${startDate} to ${endDate}) saved and active immediately for all operators.`
+          : mode === "apply_all"
+            ? "Targets applied to all days and active immediately for all operators."
+            : "Default fallback targets saved and active immediately.";
         adminSaveStatus.classList.remove("hidden");
         showToast("Live targets saved for all operators.", "success");
       } catch (err) {
         showToast(err.message || "Failed to save targets.", "error");
       } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "Save targets";
+        adminSaveBtn.disabled = false;
+        setAdminScope(state.adminScope);
+        if (adminSaveBtn.textContent === "Saving...") adminSaveBtn.textContent = prevLabel;
       }
     });
 
